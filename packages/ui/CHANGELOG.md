@@ -1,5 +1,14 @@
 # @hubpav/hwio-ui
 
+## 0.15.0
+
+### Patch Changes
+
+- Updated dependencies [5844720]
+  - @hubpav/hwio-brand@0.15.0
+  - @hubpav/hwio-web-runtime@0.15.0
+  - @hubpav/hwio-web-worker@0.15.0
+
 ## 0.14.1
 
 ### Patch Changes
