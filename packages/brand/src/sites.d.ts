@@ -11,7 +11,7 @@ export interface HWioSite {
 }
 export interface HWioFooterSite { key: string; label: string; href: string }
 export const sites: HWioSite[];
-export const footerSites: { order: string[]; labels: Record<string, string> };
+export const footerSites: { order: string[]; labels: Record<string, string>; localizedLabels?: Record<string, Record<string, string>> };
 export const social: Record<string, string | Record<string, string>>;
 export const branches: { name: string; country: string; mapUrl: string }[];
 export function hwioSite(key: string): HWioSite;
