@@ -39,6 +39,7 @@ export function pairs(t) {
     ['secondary text on neutral', x('--hwio-text-secondary-on-neutral', over(r['neutral-content'], r['neutral'], 0.75)), r['neutral'], 4.5],
     ['kicker on neutral', x('--hwio-kicker-on-neutral', r['accent']), r['neutral'], 4.5],
     ['footer link hover', x('--hwio-footer-hover', r['accent']), r['neutral'], 4.5],
+    ['text on the footer bar', x('--hwio-footer-bar-content', r['neutral-content']), x('--hwio-footer-bar', r['neutral']), 4.5],
     ['inverse button on neutral', r['neutral'], r['neutral-content'], 4.5],
     ['info alert / badge', r['info-content'], r['info'], 4.5],
     ['success alert / badge', r['success-content'], r['success'], 4.5],

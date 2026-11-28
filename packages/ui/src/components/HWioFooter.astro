@@ -11,6 +11,11 @@
  * default the Reversed HARDWARIO logo (Red and White, the version for Ink; Brand Guidelines
  * HBG.261028.01 chapter 02), or `brand.logo` for another master (a division's Reversed lockup).
  * Without `brand`, the footer keeps the social bar and the `logo` slot.
+ *
+ * Closing bar (owner, 2026-11-28, option E): with `brand`, the cross-site strip and the copyright line are one bar
+ * along the bottom edge in the theme's `--hwio-footer-bar` (Blue on the HARDWARIO themes) with full-strength text:
+ * the sites on the left and the copyright on the right from 1280 px, stacked and centred below; without sites the
+ * copyright is centred.
  */
 import type { ImageMetadata } from 'astro';
 import type { HWioLinkItem } from '../types';
@@ -42,6 +47,7 @@ const hasLegal = legal.length > 0 || Boolean(cookieSettingsLabel);
 const BRAND_COLS = { 1: 'lg:grid-cols-4', 2: 'lg:grid-cols-4', 3: 'lg:grid-cols-4', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' } as const;
 const count = Math.min(6, Math.max(1, (branches ? 1 : 0) + columns.length + (hasLegal ? 1 : 0))) as keyof typeof BRAND_COLS;
 const logo = brand?.logo ?? hwioLogoReversed;
+const hasSites = Boolean(sites && sites.items.length > 0);
 ---
 <footer class:list={['bg-neutral text-neutral-content', className]} data-hwio-footer>
   {!brand && icons.length > 0 && (
@@ -126,17 +132,32 @@ const logo = brand?.logo ?? hwioLogoReversed;
     </div>
   </div>
 
-  {sites && sites.items.length > 0 && (
-    <div class="border-t border-neutral-content/10">
-      <div class="container py-5"><HWioFooterSites items={sites.items} label={sites.label} /></div>
+  {brand ? (
+    <div class="bg-[var(--hwio-footer-bar,var(--color-neutral))] text-[var(--hwio-footer-bar-content,var(--color-neutral-content))]" data-hwio-footer-bar>
+      <div class:list={['container flex flex-col items-center gap-3 py-5 text-center text-sm xl:flex-row xl:gap-8 xl:text-left', hasSites ? 'xl:justify-between' : 'xl:justify-center']}>
+        {hasSites && sites && <HWioFooterSites items={sites.items} label={sites.label} tone="bar" class="xl:justify-start" />}
+        <div class="flex flex-col items-center gap-1 md:flex-row md:gap-0">
+          <p>{copyright}</p>
+          {tagline && <span aria-hidden="true" class="mx-3 hidden opacity-60 md:inline">·</span>}
+          {tagline && <p>{tagline}</p>}
+        </div>
+      </div>
     </div>
-  )}
+  ) : (
+    <>
+      {sites && sites.items.length > 0 && (
+        <div class="border-t border-neutral-content/10">
+          <div class="container py-5"><HWioFooterSites items={sites.items} label={sites.label} /></div>
+        </div>
+      )}
 
-  <div class="border-t border-neutral-content/10">
-    <div class="container flex flex-col items-center justify-center gap-1 py-6 text-center text-sm opacity-80 md:flex-row md:gap-0">
-      <p>{copyright}</p>
-      {tagline && <span aria-hidden="true" class="mx-3 hidden md:inline">·</span>}
-      {tagline && <p>{tagline}</p>}
-    </div>
-  </div>
+      <div class="border-t border-neutral-content/10">
+        <div class="container flex flex-col items-center justify-center gap-1 py-6 text-center text-sm opacity-80 md:flex-row md:gap-0">
+          <p>{copyright}</p>
+          {tagline && <span aria-hidden="true" class="mx-3 hidden md:inline">·</span>}
+          {tagline && <p>{tagline}</p>}
+        </div>
+      </div>
+    </>
+  )}
 </footer>
