@@ -51,6 +51,8 @@
   --hwio-chart-label: #ffffff;
   --hwio-chart-outline: transparent;
   --hwio-chart-outline-width: 0px;
+  --hwio-footer-bar: #06367a;
+  --hwio-footer-bar-content: #ffffff;
   --hwio-footer-hover: #009cfa;
   --hwio-gradient: linear-gradient(90deg, #e30427, #009cfa);
   --hwio-gradient-figure: linear-gradient(90deg, #f43f5e, #009cfa);

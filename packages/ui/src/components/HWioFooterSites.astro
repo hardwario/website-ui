@@ -2,18 +2,26 @@
 /**
  * The "HARDWARIO websites" strip. Pass the entries from hwioFooterSites() in @hubpav/hwio-brand. The middle dots show
  * from 640 px; on a phone the names wrap with a wider gap instead, so no line ends on a dot or a name stands alone
- * after one.
+ * after one. `tone="bar"` sets it on the footer's Navy closing bar (owner, 2026-11-28): the names in the bar's own
+ * text colour at full strength and Semibold (`text-current` keeps a site's own footer link colours off the bar), the
+ * label at 80 % (White on Navy is 11.6:1, at 80 % 7.9:1), an underline on hover instead of a colour change.
  */
-interface Props { items: { key: string; label: string; href: string }[]; label: string; class?: string }
-const { items, label, class: className = '' } = Astro.props;
+interface Props { items: { key: string; label: string; href: string }[]; label: string; tone?: 'neutral' | 'bar'; class?: string }
+const { items, label, tone = 'neutral', class: className = '' } = Astro.props;
+const LABEL = { neutral: 'opacity-70', bar: 'opacity-80' } as const;
+const DOT = { neutral: 'opacity-50', bar: 'opacity-60' } as const;
+const LINK = {
+  neutral: 'text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]',
+  bar: 'font-semibold text-current underline-offset-4 hover:underline',
+} as const;
 ---
 {items.length > 0 && (
   <nav class:list={['flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 text-sm sm:gap-x-3', className]} aria-label={label}>
-    <span class="w-full text-center opacity-70 sm:w-auto sm:text-left">{label}:</span>
+    <span class:list={['w-full text-center sm:w-auto sm:text-left', LABEL[tone]]}>{label}:</span>
     {items.map((site, i) => (
       <>
-        {i > 0 && <span class="hidden opacity-50 sm:inline" aria-hidden="true">&middot;</span>}
-        <a href={site.href} target="_blank" rel="noopener noreferrer" class="text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]">{site.label}</a>
+        {i > 0 && <span class:list={['hidden sm:inline', DOT[tone]]} aria-hidden="true">&middot;</span>}
+        <a href={site.href} target="_blank" rel="noopener noreferrer" class={LINK[tone]}>{site.label}</a>
       </>
     ))}
   </nav>
