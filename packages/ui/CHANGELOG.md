@@ -1,5 +1,14 @@
 # @hubpav/hwio-ui
 
+## 0.14.1
+
+### Patch Changes
+
+- 88d5956: `HWioFooter`: `brand.logo` also takes a public file as `{ src, width, height }`, not only an imported SVG, so a site that keeps its lockups in `public/` (the `.report` sites) can pass its Reversed lockup (owner, 2026-11-28: each site's own lockup in the footer).
+- @hubpav/hwio-brand@0.14.1
+  - @hubpav/hwio-web-runtime@0.14.1
+  - @hubpav/hwio-web-worker@0.14.1
+
 ## 0.14.0
 
 ### Minor Changes
