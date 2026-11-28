@@ -1,5 +1,14 @@
 # @hubpav/hwio-ui
 
+## 0.13.1
+
+### Patch Changes
+
+- 7d56b53: `HWioFooter`: the line under the brand-row logo is up to 40 characters wide (was 34) and its lines are balanced (`text-wrap: balance`), so a division's longer line (up to about 120 characters in German) breaks into even lines instead of leaving one word on the last.
+- @hubpav/hwio-brand@0.13.1
+  - @hubpav/hwio-web-runtime@0.13.1
+  - @hubpav/hwio-web-worker@0.13.1
+
 ## 0.13.0
 
 ### Minor Changes
