@@ -32,7 +32,7 @@ Sites are read on the desk of a system integrator, a plant or facility manager, 
 
 ## Brand Commitments
 
-Expert, clear, straight, enabling voice (`BRAND-VOICE.md`); serious register, warmth only on Academy; factual self-description, never self-awarded rank; "Designed and built in Europe" as the footer line. Logo: the red H mark with the HARDWARIO wordmark; division sites add a spaced word (ENGINEERING, STUDIO, ACADEMY).
+Expert, clear, straight, enabling voice (`BRAND-VOICE.md`); serious register, warmth only on Academy; factual self-description, never self-awarded rank; no footer tagline (the former "Designed and built in Europe" was removed by the owner on 2026-11-28). Logo: the red H mark with the HARDWARIO wordmark; division sites add a spaced word (ENGINEERING, STUDIO, ACADEMY).
 
 ## Evidence on Hand
 
