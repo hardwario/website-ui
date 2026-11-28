@@ -685,19 +685,26 @@
   "footerSites": {
     "order": [
       "www",
-      "docs",
       "engineering",
       "studio",
       "academy",
-      "stem"
+      "docs"
     ],
     "labels": {
-      "www": "HARDWARIO.com",
+      "www": "Homepage",
       "docs": "Docs",
       "engineering": "Engineering",
       "studio": "Studio",
       "academy": "Academy",
       "stem": "STEM"
+    },
+    "localizedLabels": {
+      "www": {
+        "cs": "Hlavní stránka",
+        "sk": "Hlavná stránka",
+        "de": "Startseite",
+        "pl": "Strona główna"
+      }
     }
   },
   "sites": [

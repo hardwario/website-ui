@@ -1,6 +1,7 @@
 // Sites registry and the cross-site footer strip rules (owner rulings in website-admin
-// AGENTS.md: fixed order, self omitted, academy omits Docs and STEM until the TOWER docs
-// migrate, .report pages and enerooo carry none; engineering's 2026-07-19 exemption was lifted 2026-09-06).
+// AGENTS.md: fixed order Homepage · Engineering · Studio · Academy · Docs since 2026-11-28 (STEM left
+// the strip, www is "Homepage" in the page's language), self omitted, academy omits Docs until the TOWER
+// docs migrate, .report pages and enerooo carry none; engineering's 2026-07-19 exemption was lifted 2026-09-06).
 import { sites, footerSites, social, branches } from './sites-data.js';
 
 export { sites, footerSites, social, branches };
@@ -24,7 +25,7 @@ export function hwioFooterSites({ self, locale }) {
   if (!site.strip.show) return [];
   return footerSites.order
     .filter((key) => key !== self && !site.strip.omit.includes(key))
-    .map((key) => ({ key, label: footerSites.labels[key], href: hwioSiteUrl(key, locale) }));
+    .map((key) => ({ key, label: footerSites.localizedLabels?.[key]?.[locale] ?? footerSites.labels[key], href: hwioSiteUrl(key, locale) }));
 }
 
 /** Docusaurus footers take an HTML string; this renders the same strip for them. */
