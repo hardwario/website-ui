@@ -64,7 +64,7 @@ const logo = brand?.logo ?? hwioLogoReversed;
           <a href={brand.href} aria-label={brand.label} class="inline-block">
             <img src={logo.src} width={logo.width} height={logo.height} alt="" class="h-8 w-auto md:h-10" loading="lazy" decoding="async" />
           </a>
-          {brand.line && <p class="mt-4 max-w-[34ch] text-base text-neutral-content/80 md:mt-5">{brand.line}</p>}
+          {brand.line && <p class="mt-4 max-w-[40ch] text-base text-balance text-neutral-content/80 md:mt-5">{brand.line}</p>}
         </div>
         {icons.length > 0 && (
           <div class="flex flex-wrap items-center gap-6 md:gap-5">
