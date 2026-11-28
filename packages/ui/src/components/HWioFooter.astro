@@ -33,8 +33,10 @@ interface Props {
   sites?: { items: { key: string; label: string; href: string }[]; label: string };
   copyright: string;
   tagline?: string;
-  /** The brand row: the logo links to `href` and is named by `label`; `line` is set under the logo. */
-  brand?: { href: string; label: string; line?: string; logo?: ImageMetadata };
+  /** The brand row: the logo links to `href` and is named by `label`; `line` is set under the logo. `logo` is a master
+      file for the Ink ground (an imported SVG, or a public file with its intrinsic size), such as a division's Reversed
+      lockup; it defaults to the Reversed HARDWARIO logo. */
+  brand?: { href: string; label: string; line?: string; logo?: ImageMetadata | { src: string; width: number; height: number } };
   class?: string;
 }
 const { columns, social = [], branches, legal = [], cookieSettingsLabel, sites, copyright, tagline, brand, class: className = '' } = Astro.props;
