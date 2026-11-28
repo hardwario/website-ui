@@ -4,10 +4,19 @@
  * with the cookie-settings button, the cross-site strip, copyright and tagline. All strings are props.
  * The bottom line (owner, 2026-10-30) centres the copyright and the tagline together, a middle dot
  * between them; on phones they stack, centred, without the dot.
+ *
+ * Brand row (owner, 2026-11-28): with `brand`, the footer opens with the full logo, an optional line
+ * under it and the social icons in one row; the separate icon bar and the logo column go, and the
+ * link columns take the full width. The logo is a master file shown as-is, never recoloured: by
+ * default the Reversed HARDWARIO logo (Red and White, the version for Ink; Brand Guidelines
+ * HBG.261028.01 chapter 02), or `brand.logo` for another master (a division's Reversed lockup).
+ * Without `brand`, the footer keeps the social bar and the `logo` slot.
  */
+import type { ImageMetadata } from 'astro';
 import type { HWioLinkItem } from '../types';
 import HWioIcon from './HWioIcon.astro';
 import HWioFooterSites from './HWioFooterSites.astro';
+import hwioLogoReversed from '@hubpav/hwio-brand/logos/hardwario-logo-reversed.svg';
 
 interface Column { title: string; links: HWioLinkItem[] }
 interface Props {
@@ -19,17 +28,27 @@ interface Props {
   sites?: { items: { key: string; label: string; href: string }[]; label: string };
   copyright: string;
   tagline?: string;
+  /** The brand row: the logo links to `href` and is named by `label`; `line` is set under the logo. */
+  brand?: { href: string; label: string; line?: string; logo?: ImageMetadata };
   class?: string;
 }
-const { columns, social = [], branches, legal = [], cookieSettingsLabel, sites, copyright, tagline, class: className = '' } = Astro.props;
+const { columns, social = [], branches, legal = [], cookieSettingsLabel, sites, copyright, tagline, brand, class: className = '' } = Astro.props;
 const linkClass = 'inline-flex items-center gap-1 text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
+const iconClass = 'text-neutral-content transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
+const icons = social.filter((s) => s.icon !== 'forum');
+const hasLegal = legal.length > 0 || Boolean(cookieSettingsLabel);
+// With the brand row the link columns share the full width, one track each from 1024 px; up to three
+// columns keep four tracks so they stay as narrow as in a full footer instead of spreading out.
+const BRAND_COLS = { 1: 'lg:grid-cols-4', 2: 'lg:grid-cols-4', 3: 'lg:grid-cols-4', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' } as const;
+const count = Math.min(6, Math.max(1, (branches ? 1 : 0) + columns.length + (hasLegal ? 1 : 0))) as keyof typeof BRAND_COLS;
+const logo = brand?.logo ?? hwioLogoReversed;
 ---
 <footer class:list={['bg-neutral text-neutral-content', className]} data-hwio-footer>
-  {social.length > 0 && (
+  {!brand && icons.length > 0 && (
     <div class="border-b border-neutral-content/10">
       <div class="container flex justify-center gap-6 py-6">
-        {social.filter((s) => s.icon !== 'forum').map((s) => (
-          <a href={s.href} target="_blank" rel="noopener noreferrer" class="text-neutral-content transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]" aria-label={s.label}>
+        {icons.map((s) => (
+          <a href={s.href} target="_blank" rel="noopener noreferrer" class={iconClass} aria-label={s.label}>
             <HWioIcon name={s.icon} class="size-9" />
           </a>
         ))}
@@ -38,12 +57,34 @@ const linkClass = 'inline-flex items-center gap-1 text-neutral-content/80 transi
   )}
 
   <div class="container py-12 lg:py-16">
+    {brand && (
+      <div class="mb-10 flex flex-col gap-8 border-b border-neutral-content/10 pb-10 md:mb-12 md:flex-row md:items-end md:justify-between" data-hwio-footer-brand>
+        <div class="min-w-0">
+          {/* The logo's clear space (half the symbol's height) is the row's own spacing: 16 to 20 px. */}
+          <a href={brand.href} aria-label={brand.label} class="inline-block">
+            <img src={logo.src} width={logo.width} height={logo.height} alt="" class="h-8 w-auto md:h-10" loading="lazy" decoding="async" />
+          </a>
+          {brand.line && <p class="mt-4 max-w-[34ch] text-base text-neutral-content/80 md:mt-5">{brand.line}</p>}
+        </div>
+        {icons.length > 0 && (
+          <div class="flex flex-wrap items-center gap-6 md:gap-5">
+            {icons.map((s) => (
+              <a href={s.href} target="_blank" rel="noopener noreferrer" class={iconClass} aria-label={s.label}>
+                <HWioIcon name={s.icon} class="size-7" />
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
     {/* Long compound words (DE "Datenschutzerklärung", "Rechtsdokumente") are wider than a column on
         phones and at 1024 px: hyphenate them; words under 10 letters (brand names) stay whole. */}
-    <div class="grid grid-cols-2 gap-8 hwio-hyphenate md:grid-cols-3 lg:grid-cols-6">
-      <div class="hidden md:col-span-3 md:flex lg:col-span-1 lg:block">
-        <slot name="logo" />
-      </div>
+    <div class:list={['grid grid-cols-2 gap-8 hwio-hyphenate md:grid-cols-3', brand ? BRAND_COLS[count] : 'lg:grid-cols-6']}>
+      {!brand && (
+        <div class="hidden md:col-span-3 md:flex lg:col-span-1 lg:block">
+          <slot name="logo" />
+        </div>
+      )}
       {branches && (
         <div>
           <p class="hwio-weight-footer-title mb-4">{branches.title}</p>
@@ -71,7 +112,7 @@ const linkClass = 'inline-flex items-center gap-1 text-neutral-content/80 transi
           </ul>
         </div>
       ))}
-      {(legal.length > 0 || cookieSettingsLabel) && (
+      {hasLegal && (
         <div>
           <slot name="legal-title" />
           <ul class="space-y-1 text-base">
