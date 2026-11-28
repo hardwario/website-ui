@@ -2,19 +2,40 @@
 import HWioFooter from '@hubpav/hwio-ui/components/HWioFooter.astro';
 import { hwioFooterSites, hwioSocialX, social, branches } from '@hubpav/hwio-brand';
 const countries: Record<string, string> = { cz: 'Czech Republic', us: 'United States', uk: 'United Kingdom' };
+const socialIcons = [{ icon: 'linkedin', label: 'LinkedIn', href: social.linkedin as string }, { icon: 'x', label: 'X (Twitter)', href: hwioSocialX('en') }, { icon: 'instagram', label: 'Instagram', href: social.instagram as string }, { icon: 'youtube', label: 'YouTube', href: social.youtube as string }, { icon: 'github', label: 'GitHub', href: social.github as string }] as const;
+const branchList = { title: 'Branches', items: branches.map((b) => ({ name: b.name, country: countries[b.country], mapUrl: b.mapUrl })) };
+const columns = [
+  { title: 'Navigation', links: [{ label: 'Platform', href: '#' }, { label: 'Solutions', href: '#' }, { label: 'Resources', href: '#' }, { label: 'Visit Store', href: 'https://www.hardwario.store/', external: true }] },
+  { title: 'Connect', links: [{ label: 'LinkedIn', href: social.linkedin as string, external: true }, { label: 'GitHub', href: social.github as string, external: true }, { label: 'Forum', href: social.forum as string, external: true }] },
+  { title: 'Company', links: [{ label: 'Support', href: '#' }, { label: 'Contact', href: '#' }, { label: 'About', href: '#' }, { label: 'Investors', href: '#' }] },
+];
+const legal = [{ label: 'Privacy policy', href: '#' }, { label: 'Terms', href: '#' }, { label: 'Cookie policy', href: '#' }];
+const copyright = `Copyright © ${new Date().getFullYear()} HARDWARIO a.s.`;
 ---
+{/* The brand row: the Reversed logo with the positioning line (Brand Guidelines D15) and the social icons. */}
 <HWioFooter
-  social={[{ icon: 'linkedin', label: 'LinkedIn', href: social.linkedin as string }, { icon: 'x', label: 'X (Twitter)', href: hwioSocialX('en') }, { icon: 'instagram', label: 'Instagram', href: social.instagram as string }, { icon: 'youtube', label: 'YouTube', href: social.youtube as string }, { icon: 'github', label: 'GitHub', href: social.github as string }]}
-  branches={{ title: 'Branches', items: branches.map((b) => ({ name: b.name, country: countries[b.country], mapUrl: b.mapUrl })) }}
-  columns={[
-    { title: 'Navigation', links: [{ label: 'Platform', href: '#' }, { label: 'Solutions', href: '#' }, { label: 'Resources', href: '#' }, { label: 'Visit Store', href: 'https://www.hardwario.store/', external: true }] },
-    { title: 'Connect', links: [{ label: 'LinkedIn', href: social.linkedin as string, external: true }, { label: 'GitHub', href: social.github as string, external: true }, { label: 'Forum', href: social.forum as string, external: true }] },
-    { title: 'Company', links: [{ label: 'Support', href: '#' }, { label: 'Contact', href: '#' }, { label: 'About', href: '#' }, { label: 'Investors', href: '#' }] },
-  ]}
-  legal={[{ label: 'Privacy policy', href: '#' }, { label: 'Terms', href: '#' }, { label: 'Cookie policy', href: '#' }]}
+  brand={{ href: '/', label: 'HARDWARIO', line: 'Devices, cloud and manufacturing for the industrial Internet of Things.' }}
+  social={[...socialIcons]}
+  branches={branchList}
+  columns={columns}
+  legal={legal}
   cookieSettingsLabel="Cookie settings"
   sites={{ items: hwioFooterSites({ self: 'studio', locale: 'en' }), label: 'HARDWARIO websites' }}
-  copyright={`Copyright © ${new Date().getFullYear()} HARDWARIO a.s.`}
+  copyright={copyright}
+  tagline="Designed and built in Europe"
+>
+  <p slot="legal-title" class="mb-4 font-medium">Legal</p>
+</HWioFooter>
+
+{/* Without `brand`: the social bar and the logo slot (ENEROOO's footer). */}
+<HWioFooter
+  social={[...socialIcons]}
+  branches={branchList}
+  columns={columns}
+  legal={legal}
+  cookieSettingsLabel="Cookie settings"
+  sites={{ items: hwioFooterSites({ self: 'studio', locale: 'en' }), label: 'HARDWARIO websites' }}
+  copyright={copyright}
   tagline="Designed and built in Europe"
 >
   <a slot="logo" href="/" aria-label="HARDWARIO"><img src="/brand/hardwario-mark-white.svg" alt="" width="48" height="60" class="h-24 w-auto" /></a>
