@@ -2,14 +2,13 @@
 /**
  * The "HARDWARIO websites" strip. Pass the entries from hwioFooterSites() in @hubpav/hwio-brand. The middle dots show
  * from 640 px; on a phone the names wrap with a wider gap instead, so no line ends on a dot or a name stands alone
- * after one. `tone="bar"` sets it on the footer's Blue closing bar (owner, 2026-11-28): the label and the names in
- * the bar's own full-strength text colour (White on Blue is 5.2:1, at 80 % only 3.9:1; `text-current` keeps a site's
- * own footer link colours off the bar), the names in Semibold,
- * an underline on hover instead of a colour change.
+ * after one. `tone="bar"` sets it on the footer's Navy closing bar (owner, 2026-11-28): the names in the bar's own
+ * text colour at full strength and Semibold (`text-current` keeps a site's own footer link colours off the bar), the
+ * label at 80 % (White on Navy is 11.6:1, at 80 % 7.9:1), an underline on hover instead of a colour change.
  */
 interface Props { items: { key: string; label: string; href: string }[]; label: string; tone?: 'neutral' | 'bar'; class?: string }
 const { items, label, tone = 'neutral', class: className = '' } = Astro.props;
-const LABEL = { neutral: 'opacity-70', bar: '' } as const;
+const LABEL = { neutral: 'opacity-70', bar: 'opacity-80' } as const;
 const DOT = { neutral: 'opacity-50', bar: 'opacity-60' } as const;
 const LINK = {
   neutral: 'text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]',

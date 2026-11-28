@@ -131,7 +131,7 @@
         "--hwio-link-hover": "navy",
         "--hwio-nav-hover": "blue",
         "--hwio-footer-hover": "sky",
-        "--hwio-footer-bar": "blue",
+        "--hwio-footer-bar": "navy",
         "--hwio-footer-bar-content": "white",
         "--hwio-mist": "mist",
         "--hwio-icon": "navy",
