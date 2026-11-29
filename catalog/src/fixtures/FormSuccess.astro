@@ -1,0 +1,37 @@
+---
+import HWioHubSpotForm from '@hubpav/hwio-ui/components/HWioHubSpotForm.astro';
+// No Turnstile here, so a submit goes straight to the endpoint. The behaviour tests and the visual baselines answer
+// it with a route; the catalog page itself posts to the real Worker with a dummy GUID, which refuses it.
+const ENDPOINT = 'https://submit.hardwario.com/api/submit';
+const GUID = '00000000-0000-0000-0000-000000000000';
+---
+<div class="container max-w-3xl py-16">
+  <h2 class="mb-3">Form success</h2>
+  <p class="hwio-muted mb-10">A form with <code>labels.successTitle</code> (<code>data-hs-success-title</code>) replaces its content with a confirmation panel after a successful submit: the state's disc and Ink text on a 12 % tint of the success colour, scrolled into view and focused. <code>labels.again</code> adds a button that brings the form back.</p>
+  <HWioHubSpotForm
+    form={{ key: 'contact', guid: GUID, endpoint: ENDPOINT, event: 'generate_lead', kind: 'catalog-contact', source: 'catalog-form-success' }}
+    fields={[
+      { name: 'firstName', label: 'First name', required: true, half: true, autocomplete: 'given-name' },
+      { name: 'email', label: 'Work email', type: 'email', required: true, half: true, autocomplete: 'email' },
+      { name: 'message', label: 'Message', type: 'textarea', required: true },
+    ]}
+    labels={{
+      submit: 'Send message',
+      sending: 'Sending…',
+      success: 'Thanks, we received your message. We will get back to you within two working days.',
+      error: 'Something went wrong. Please try again or write to ask@hardwario.com.',
+      successTitle: 'Message sent',
+      again: 'Send another message',
+    }}
+    locale="en"
+  />
+  <h3 class="mt-16 mb-3">Without a success title</h3>
+  <p class="hwio-muted mb-6">A form without <code>labels.successTitle</code> keeps the status line under the button.</p>
+  <HWioHubSpotForm
+    form={{ key: 'newsletter', guid: GUID, endpoint: ENDPOINT, event: 'newsletter_signup', kind: 'catalog-newsletter', source: 'catalog-form-success' }}
+    fields={[{ name: 'email', label: 'Work email', type: 'email', required: true, autocomplete: 'email' }]}
+    labels={{ submit: 'Subscribe', sending: 'Sending…', success: 'Thank you. You are subscribed.', error: 'Something went wrong. Please try again.' }}
+    locale="en"
+    layout="inline"
+  />
+</div>

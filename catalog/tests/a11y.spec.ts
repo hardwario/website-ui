@@ -29,3 +29,31 @@ for (const theme of THEMES) {
     expect(blocking, summary).toEqual([]);
   });
 }
+
+// The forms success panel exists only after a submit, so it is checked on its own: the form-success fixture's contact
+// form against a routed Worker, axe over the form in the success state.
+for (const theme of THEMES) {
+  test(`axe: no serious or critical violations in the form success panel under ${theme}`, async ({ page }, testInfo) => {
+    await page.route('https://submit.hardwario.com/api/submit', (route) => {
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST' };
+      return route.fulfill({ status: route.request().method() === 'OPTIONS' ? 204 : 200, headers: cors, contentType: 'application/json', body: '{"ok":true}' });
+    });
+    await page.goto(`/${theme}/form-success/`);
+    await page.evaluate(() => document.fonts.ready);
+    const form = page.locator('form[data-hs-form="contact"]');
+    await form.locator('[name="firstName"]').fill('Ada');
+    await form.locator('[name="email"]').fill('ada@example.com');
+    await form.locator('[name="message"]').fill('Hello');
+    await form.getByRole('button', { name: 'Send message' }).click();
+    await expect(form.locator('[data-hs-done]')).toBeFocused();
+    // Contrast is measured on the settled panel, never during its (optional) fade.
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === 'finished'));
+    const results = await new AxeBuilder({ page }).include('form[data-hs-form="contact"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    await testInfo.attach(`axe-form-success-${theme}.json`, { body: JSON.stringify(results.violations, null, 2), contentType: 'application/json' });
+    const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+    // The title, the text and the again button were measured and passed (not skipped or left incomplete).
+    const measured = results.passes.filter((v) => v.id === 'color-contrast').flatMap((v) => v.nodes.map((n) => String(n.target[0])));
+    expect(measured.filter((t) => t.includes('form-done'))).toEqual(['#hwio-form-done-1-title', '#hwio-form-done-1-text', '.hwio-form-done-again']);
+  });
+}

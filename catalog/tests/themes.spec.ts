@@ -34,6 +34,31 @@ for (const theme of THEMES) {
   });
 }
 
+/** Submits the form-success fixture's contact form against a routed Worker; returns its success panel. */
+async function formSuccessPanel(page: Page, theme: string) {
+  await page.route('https://submit.hardwario.com/api/submit', (route) => {
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST' };
+    return route.fulfill({ status: route.request().method() === 'OPTIONS' ? 204 : 200, headers: cors, contentType: 'application/json', body: '{"ok":true}' });
+  });
+  await page.goto(`/${theme}/form-success/`);
+  await settle(page);
+  const form = page.locator('form[data-hs-form="contact"]');
+  await form.locator('[name="firstName"]').fill('Ada');
+  await form.locator('[name="email"]').fill('ada@example.com');
+  await form.locator('[name="message"]').fill('Hello');
+  await form.getByRole('button', { name: 'Send message' }).click();
+  const panel = form.locator('[data-hs-done]');
+  await expect(panel).toBeFocused();
+  return panel;
+}
+
+for (const theme of THEMES) {
+  test(`form success panel under ${theme}`, async ({ page }) => {
+    const panel = await formSuccessPanel(page, theme);
+    await expect(panel).toHaveScreenshot(`form-success-${theme}.png`);
+  });
+}
+
 test('consent banner shows on a fresh visit and hides after accept', async ({ page }) => {
   await page.goto('/hwio/consent/');
   const banner = page.locator('[data-hwio-consent]');

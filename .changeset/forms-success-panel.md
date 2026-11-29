@@ -1,0 +1,6 @@
+---
+"@hubpav/hwio-web-runtime": minor
+"@hubpav/hwio-ui": minor
+---
+
+Forms can confirm a successful submit with a panel in place of the form instead of a line under the button. A form opts in with `data-hs-success-title` (`labels.successTitle` on `HWioHubSpotForm`); on success the runtime sets `data-hs-state="success"` on the form, puts `<div class="hwio-form-done" data-hs-done role="status" tabindex="-1">` in as its first child (a decorative check disc, the title, `data-hs-success-msg` as the text, labelled and described by them), hides every other child (styles.css), focuses the panel without scrolling and scrolls it to the middle of the viewport (smoothly; at once under `prefers-reduced-motion`). With `data-hs-again-label` (`labels.again`) the panel has a ghost button that removes the state and the panel and puts the focus in the first field. Copy comes from the attributes through `textContent`; the status line stays empty for these forms. The look follows the Brand Guidelines' status messages: the success disc and Ink text on a 12 % tint of the success colour, in every theme. Forms without `data-hs-success-title` behave as before; `generate_lead` / `newsletter_signup` and the form reset are unchanged. Sites add the copy in their dictionaries (suggested wording in the web-runtime README).

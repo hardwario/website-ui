@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   hwioBuildSubmitPayload, hwioPageUri, hwioGaClientId, hwioFoldMessageContext, hwioFormEventPayload, hwioSubmitAttribution,
   hwioFormErrorPayload, hwioFormErrorMessage, hwioSubmitErrorReason, hwioTurnstileErrorReason,
+  hwioFormDone, hwioFormDoneScrollBehavior,
 } from '../dist/forms-core.js';
 import { hwioAttributionFromSearch } from '../dist/attribution.js';
 
@@ -123,4 +124,27 @@ test('landing click ids survive a client-side navigation in memory and nothing i
   hwioCaptureAttribution();                  // marketing consent granted on the later page
   assert.deepEqual(JSON.parse(storage.get('hwio_attribution')), { gclid: 'abc', utm_source: 'google' });
   delete globalThis.window; delete globalThis.document; delete globalThis.sessionStorage;
+});
+
+test('the success panel is opt-in: only a non-empty data-hs-success-title turns it on', () => {
+  assert.equal(hwioFormDone({ hsSuccessMsg: 'Thanks, we received your message.' }), null);
+  assert.equal(hwioFormDone({ hsSuccessTitle: '', hsSuccessMsg: 'Thanks.' }), null);
+  assert.equal(hwioFormDone({ hsSuccessTitle: '   ', hsSuccessMsg: 'Thanks.' }), null);
+  assert.deepEqual(hwioFormDone({ hsSuccessTitle: 'Message sent', hsSuccessMsg: 'Thanks, we received your message.' }), {
+    title: 'Message sent', text: 'Thanks, we received your message.',
+  });
+});
+
+test('the success panel trims its copy, takes no text when there is none, and a button only with a label', () => {
+  assert.deepEqual(hwioFormDone({ hsSuccessTitle: ' Zpráva odeslána ', hsAgainLabel: ' Poslat další zprávu ' }), {
+    title: 'Zpráva odeslána', text: '', again: 'Poslat další zprávu',
+  });
+  assert.equal('again' in hwioFormDone({ hsSuccessTitle: 'Message sent', hsAgainLabel: ' ' }), false);
+  // Markup in an attribute stays text: the runtime puts it in with textContent.
+  assert.equal(hwioFormDone({ hsSuccessTitle: '<img src=x onerror=alert(1)>' }).title, '<img src=x onerror=alert(1)>');
+});
+
+test('the success panel scrolls smoothly, and at once under reduced motion (not auto, which follows scroll-behavior)', () => {
+  assert.equal(hwioFormDoneScrollBehavior(false), 'smooth');
+  assert.equal(hwioFormDoneScrollBehavior(true), 'instant');
 });

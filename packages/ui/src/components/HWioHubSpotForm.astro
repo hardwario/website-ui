@@ -1,8 +1,9 @@
 ---
 /**
  * Declarative HubSpot form posting through the website-forms Worker. Honeypot (class, not inline
- * style), hs_language, lazy Turnstile (shown only when it needs the visitor's tick), status line and
- * dataLayer events (the configured success event, `form_error` on every failed attempt) are built in.
+ * style), hs_language, lazy Turnstile (shown only when it needs the visitor's tick), status line, the optional
+ * success panel (labels.successTitle) and dataLayer events (the configured success event, `form_error` on every
+ * failed attempt) are built in.
  */
 import type { HWioFieldDef } from '../types';
 import HWioFormField from './HWioFormField.astro';
@@ -15,8 +16,12 @@ interface Props {
    * or the tick expired); in the grid layout the box sits above the submit button, in the inline layout below it.
    * turnstile: shown when the check could not run or finish (script blocked, unsupported browser).
    * turnstileMissing falls back to turnstile, turnstile to error.
+   * successTitle: opts into the success panel. A successful submit then replaces the form's content in place with a
+   * panel (check disc, successTitle, success as its text), scrolled into view and focused, instead of writing success
+   * into the status line under the button. again: the label of the panel's button that brings the (reset) form back;
+   * without it the panel has no button.
    */
-  labels: { submit: string; sending: string; success: string; error: string; turnstile?: string; turnstileMissing?: string };
+  labels: { submit: string; sending: string; success: string; error: string; turnstile?: string; turnstileMissing?: string; successTitle?: string; again?: string };
   locale: string;
   turnstileSiteKey?: string;
   layout?: 'grid' | 'inline';
@@ -42,6 +47,8 @@ const LAYOUT = { grid: 'grid grid-cols-1 gap-4 md:grid-cols-2', inline: 'flex fl
   data-hs-error-msg={labels.error}
   data-hs-turnstile-msg={labels.turnstile}
   data-hs-turnstile-missing-msg={labels.turnstileMissing}
+  data-hs-success-title={labels.successTitle}
+  data-hs-again-label={labels.again}
 >
   <div class={LAYOUT[layout]}>
     {fields.map((field) => <HWioFormField field={field} />)}

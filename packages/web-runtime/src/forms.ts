@@ -3,6 +3,8 @@ import { hwioGetAttribution, hwioGetPageAttribution, hwioRememberLandingAttribut
 import {
   hwioBuildSubmitPayload,
   hwioFoldMessageContext,
+  hwioFormDone,
+  hwioFormDoneScrollBehavior,
   hwioFormErrorMessage,
   hwioFormErrorPayload,
   hwioFormEventPayload,
@@ -11,6 +13,7 @@ import {
   hwioSubmitAttribution,
   hwioSubmitErrorReason,
   hwioTurnstileErrorReason,
+  type HWioFormDone,
   type HWioFormErrorReason,
   type HWioFormEvent,
 } from './forms-core.js';
@@ -23,8 +26,10 @@ export interface HWioSubmitResult { ok: boolean; status?: number; error?: string
  *   <form data-hs-form="contact" data-hs-form-guid="<HubSpot GUID>" data-hs-endpoint="https://submit.hardwario.com/api/submit"
  *         data-hs-event="generate_lead|newsletter_signup" data-hs-enrich="true"
  *         data-hs-sending-msg data-hs-success-msg data-hs-error-msg data-hs-turnstile-msg data-hs-turnstile-missing-msg
- *         data-form-kind data-inquiry-source>
+ *         data-hs-success-title data-hs-again-label data-form-kind data-inquiry-source>
  *   inside: [data-hs-status] element, optional .cf-turnstile, optional [data-message-field data-message-label] controls.
+ * A form with `data-hs-success-title` replaces its content with a success panel on a successful submit instead of
+ * writing `data-hs-success-msg` into the status line (see `showFormDone`).
  * `data-hs-turnstile-missing-msg` is shown when the anti-spam check waits for the visitor's tick, `data-hs-turnstile-msg`
  * when it could not run or finish; each falls back to the more general message, ending at `data-hs-error-msg`.
  * Every failed attempt pushes a `form_error` dataLayer event (see `hwioFormErrorPayload`).
@@ -114,6 +119,82 @@ function pushFormEvent(form: HTMLFormElement) {
   }));
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+/** The first field a visitor fills in: not hidden, not disabled, not the honeypot (tabindex -1). */
+const FIRST_FIELD = 'input:not([type="hidden"]):not([tabindex="-1"]):not(:disabled), select:not(:disabled):not([tabindex="-1"]), textarea:not(:disabled):not([tabindex="-1"])';
+let formDoneCount = 0;
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/** The decorative check disc: the state colour's circle with the check in its content colour (CSS). */
+function checkDisc(): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'hwio-form-done-disc');
+  svg.setAttribute('viewBox', '0 0 36 36');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const circle = document.createElementNS(SVG_NS, 'circle');
+  circle.setAttribute('cx', '18');
+  circle.setAttribute('cy', '18');
+  circle.setAttribute('r', '18');
+  const check = document.createElementNS(SVG_NS, 'path');
+  check.setAttribute('d', 'M10.5 18.5l5 5 10-10.5');
+  svg.append(circle, check);
+  return svg;
+}
+
+/**
+ * Success in place of the form (opt-in with `data-hs-success-title`): the form gets `data-hs-state="success"`,
+ * which hides every child but the panel (styles.css), and the panel becomes its first child (an existing
+ * `[data-hs-done]` child is reused). The panel takes the focus without scrolling, then scrolls to the middle of the
+ * viewport, smoothly unless the visitor prefers reduced motion. All text goes in through textContent.
+ */
+function showFormDone(form: HTMLFormElement, done: HWioFormDone) {
+  const panel = form.querySelector<HTMLElement>(':scope > [data-hs-done]') ?? document.createElement('div');
+  const id = panel.id || `hwio-form-done-${(formDoneCount += 1)}`;
+  panel.id = id;
+  panel.classList.add('hwio-form-done');
+  panel.setAttribute('data-hs-done', '');
+  panel.setAttribute('role', 'status');
+  panel.tabIndex = -1;
+  const title = el('p', 'hwio-form-done-title', done.title);
+  title.id = `${id}-title`;
+  panel.setAttribute('aria-labelledby', title.id);
+  const children: Node[] = [checkDisc(), title];
+  if (done.text) {
+    const text = el('p', 'hwio-form-done-text', done.text);
+    text.id = `${id}-text`;
+    panel.setAttribute('aria-describedby', text.id);
+    children.push(text);
+  } else {
+    panel.removeAttribute('aria-describedby');
+  }
+  if (done.again) {
+    const again = el('button', 'btn btn-ghost hwio-form-done-again', done.again);
+    again.type = 'button';
+    again.addEventListener('click', () => clearFormDone(form));
+    children.push(again);
+  }
+  panel.replaceChildren(...children);
+  if (panel.parentElement !== form || form.firstElementChild !== panel) form.prepend(panel);
+  form.dataset.hsState = 'success';
+  panel.focus({ preventScroll: true });
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  panel.scrollIntoView({ block: 'center', behavior: hwioFormDoneScrollBehavior(reducedMotion) });
+}
+
+/** The "again" button: the form comes back (already reset) with the focus in its first field. */
+function clearFormDone(form: HTMLFormElement) {
+  delete form.dataset.hsState;
+  form.querySelector(':scope > [data-hs-done]')?.remove();
+  form.querySelector<HTMLElement>(FIRST_FIELD)?.focus();
+}
+
 export function hwioFormsRuntime() {
   function bind() {
     hwioRememberLandingAttribution();
@@ -167,7 +248,9 @@ export function hwioFormsRuntime() {
           return;
         }
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = original; }
-        if (status) { status.hidden = false; status.textContent = success; status.classList.add('hs-status-success'); }
+        const done = hwioFormDone(form.dataset);
+        if (done) showFormDone(form, done);
+        else if (status) { status.hidden = false; status.textContent = success; status.classList.add('hs-status-success'); }
         pushFormEvent(form);
         form.reset();
       });
