@@ -44,6 +44,9 @@ interface Props {
 }
 const { columns, social = [], branches, legal = [], cookieSettingsLabel, sites, copyright, tagline, brand, class: className = '' } = Astro.props;
 const linkClass = 'inline-flex items-center gap-1 text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
+// A branch's map link stands alone under the company name: block-level (as wide as its text), so axe does not read it
+// as a colour-only link inside a run of text (link-in-text-block flagged the Polish footer).
+const branchLinkClass = linkClass.replace('inline-flex', 'flex w-fit');
 const iconClass = 'text-neutral-content transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
 const icons = social.filter((s) => s.icon !== 'forum');
 const hasLegal = legal.length > 0 || Boolean(cookieSettingsLabel);
@@ -104,7 +107,7 @@ const hasSites = Boolean(sites && sites.items.length > 0);
             {branches.items.map((b) => (
               <div>
                 <p class="opacity-80">{b.name}</p>
-                <a href={b.mapUrl} target="_blank" rel="noopener noreferrer" class={linkClass}>{b.country}<HWioIcon name="external" size="sm" /></a>
+                <a href={b.mapUrl} target="_blank" rel="noopener noreferrer" class={branchLinkClass}>{b.country}<HWioIcon name="external" size="sm" /></a>
               </div>
             ))}
           </div>
