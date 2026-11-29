@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 
 // Behaviour the screenshots cannot see: the header's popups close the way a menu is expected to
 // close (owner, 2026-10-30: "every dropdown closes on an outside click, on Escape and when another
@@ -625,5 +625,137 @@ test.describe('form success', () => {
     expect(again.x).toBeGreaterThanOrEqual(box.x);
     expect(again.x + again.width).toBeLessThanOrEqual(box.x + box.width);
     expect(again.height).toBeGreaterThanOrEqual(44);
+  });
+});
+
+// Form status line: shown, it is a compact status message of the Brand Guidelines (status messages, D53/D54), the
+// state's disc with its glyph and Ink text on a 12 % tint, drawn by CSS on the runtime's textContent and state class.
+// The form-success fixture's contact form gets a 503 (inline error), its newsletter form a 200 (inline success, no
+// success title); the fixture's static specimens include an 18 rem column with www's header-menu text classes.
+test.describe('form status line', () => {
+  const ENDPOINT = 'https://submit.hardwario.com/api/submit';
+  const ERROR = 'Something went wrong. Please try again or write to ask@hardwario.com.';
+  const SUCCESS = 'Thank you. You are subscribed.';
+  const THEMES = ['hwio', 'hwio-dark', 'hwio-forestry', 'hwio-forestry-dark', 'er3o', 'er3o-dark'];
+  const contact = (page: Page) => page.locator('form[data-hs-form="contact"]');
+  const newsletter = (page: Page) => page.locator('form[data-hs-form="newsletter"]');
+  interface Look { display: string; color: string; ink: string; background: string; tint: string; disc: string; discColor: string; glyph: string; glyphColor: string; mask: string; discSize: string; before: string; after: string }
+
+  async function open(page: Page, theme = 'hwio') {
+    await page.route(ENDPOINT, (route) => {
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST' };
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      const fromContact = (route.request().postData() ?? '').includes('firstName');
+      return route.fulfill({ status: fromContact ? 503 : 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ ok: !fromContact }) });
+    });
+    await page.goto(`/${theme}/form-success/`);
+  }
+  async function showError(page: Page) {
+    await contact(page).locator('[name="firstName"]').fill('Ada');
+    await contact(page).locator('[name="email"]').fill('ada@example.com');
+    await contact(page).locator('[name="message"]').fill('Hello');
+    await contact(page).getByRole('button', { name: 'Send message' }).click();
+    await expect(contact(page).locator('[data-hs-status]')).toHaveText(ERROR);
+  }
+  async function showSuccess(page: Page) {
+    await newsletter(page).locator('[name="email"]').fill('ada@example.com');
+    await newsletter(page).getByRole('button', { name: 'Subscribe' }).click();
+    await expect(newsletter(page).locator('[data-hs-status]')).toHaveText(SUCCESS);
+  }
+  /** The computed look of a status line, with the theme's role colours resolved the same way for comparison. */
+  function look(status: Locator, state: 'success' | 'error') {
+    return status.evaluate((el, s): Look => {
+      const scope = el.closest('[data-theme]') ?? document.body;
+      const probe = document.createElement('span');
+      scope.appendChild(probe);
+      const resolve = (prop: 'color' | 'backgroundColor', value: string) => { probe.style[prop] = value; const v = getComputedStyle(probe)[prop]; probe.style[prop] = ''; return v; };
+      const cs = getComputedStyle(el), before = getComputedStyle(el, '::before'), after = getComputedStyle(el, '::after');
+      const result = {
+        display: cs.display, color: cs.color, ink: resolve('color', 'var(--color-base-content)'),
+        background: cs.backgroundColor, tint: resolve('backgroundColor', `color-mix(in oklab, var(--color-${s}) 12%, transparent)`),
+        disc: before.backgroundColor, discColor: resolve('backgroundColor', `var(--color-${s})`),
+        glyph: after.backgroundColor, glyphColor: resolve('backgroundColor', `var(--color-${s}-content)`),
+        mask: after.maskImage, discSize: `${before.width} ${before.height} ${before.borderRadius}`, before: before.content, after: after.content,
+      };
+      probe.remove();
+      return result;
+    }, state);
+  }
+  function expectStatusLook(l: Look, glyphPath: string) {
+    expect(l.display).toBe('flex');
+    expect(l.color).toBe(l.ink);
+    expect(l.background).toBe(l.tint);
+    expect(l.disc).toBe(l.discColor);
+    expect(l.glyph).toBe(l.glyphColor);
+    expect(l.mask).toContain(glyphPath);
+    expect(l.discSize).toBe('18px 18px 50%');
+    // Empty generated content: the disc puts no text into the page or the accessibility tree.
+    expect([l.before, l.after]).toEqual(['""', '""']);
+  }
+
+  test('before a submit the status line is hidden and takes no space', async ({ page }) => {
+    await open(page);
+    for (const form of [contact(page), newsletter(page)]) {
+      const status = form.locator('[data-hs-status]');
+      await expect(status).toBeHidden();
+      expect(await status.evaluate((el) => [getComputedStyle(el).display, el.getBoundingClientRect().height])).toEqual(['none', 0]);
+    }
+  });
+
+  for (const theme of THEMES) {
+    test(`the inline error and the inline success are status messages under ${theme}`, async ({ page }) => {
+      await open(page, theme);
+      await showError(page);
+      await showSuccess(page);
+      const error = contact(page).locator('[data-hs-status]');
+      const success = newsletter(page).locator('[data-hs-status]');
+      // A cross on the error disc, a check on the success disc (the glyphs of the guidelines' status discs).
+      expectStatusLook(await look(error, 'error'), 'M7.68 7.68l8.64 8.64');
+      expectStatusLook(await look(success, 'success'), 'M6.72 12.72l3.84 3.6');
+      await expect(error).toHaveAttribute('role', 'status');
+      expect(await error.evaluate((el) => (el as HTMLElement).innerText)).toBe(ERROR);
+      expect(await error.ariaSnapshot()).toBe(`- status: ${ERROR}`);
+      expect(await success.ariaSnapshot()).toBe(`- status: ${SUCCESS}`);
+    });
+  }
+
+  test('a site class that sets a lighter text colour does not reach the message (www header menu)', async ({ page }) => {
+    await open(page);
+    const narrow = page.locator('[data-catalog-status-narrow] [data-hs-status]');
+    await expect(narrow).toHaveCount(2);
+    expectStatusLook(await look(narrow.nth(0), 'success'), 'M6.72 12.72l3.84 3.6');
+    expectStatusLook(await look(narrow.nth(1), 'error'), 'M7.68 7.68l8.64 8.64');
+    // The site's own size and line height still apply: 14 px at 1.45.
+    expect(await narrow.nth(1).evaluate((el) => [getComputedStyle(el).fontSize, getComputedStyle(el).lineHeight])).toEqual(['14px', '20.3px']);
+  });
+
+  test('at 320 px and in an 18 rem column the disc sits beside the first line and every line clears it', async ({ page }) => {
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page);
+      await showError(page);
+      await showSuccess(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const all = page.locator('[data-hs-status]:not([hidden])');
+      await expect(all).toHaveCount(6);
+      for (const status of await all.all()) {
+        const m = await status.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const cs = getComputedStyle(el), before = getComputedStyle(el, '::before');
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const lines = Array.from(range.getClientRects());
+          const discTop = box.top + parseFloat(cs.paddingTop) + parseFloat(before.marginTop);
+          const textStart = box.left + parseFloat(cs.paddingLeft) + parseFloat(before.width) + parseFloat(cs.columnGap);
+          return { left: box.left, right: box.right, discCentre: discTop + parseFloat(before.height) / 2, firstLineCentre: lines[0].top + lines[0].height / 2, textStart, lineLefts: lines.map((r) => r.left), lineRights: lines.map((r) => r.right) };
+        });
+        expect(m.left).toBeGreaterThanOrEqual(0);
+        expect(m.right).toBeLessThanOrEqual(width);
+        expect(Math.abs(m.discCentre - m.firstLineCentre)).toBeLessThanOrEqual(1.5);
+        for (const left of m.lineLefts) expect(left).toBeGreaterThanOrEqual(m.textStart - 0.5);
+        for (const right of m.lineRights) expect(right).toBeLessThanOrEqual(m.right);
+      }
+      await page.unrouteAll();
+    }
   });
 });

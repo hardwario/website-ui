@@ -257,13 +257,74 @@
     overflow: hidden;
     opacity: 0;
   }
+  /* Status line of a form: the forms runtime writes its text (textContent only) and a state class, and hides it with
+     the hidden attribute in between. Shown, it is a compact status message of the Brand Guidelines (chapter 03,
+     status messages, norm since revision 5, D53/D54), the same look as the success panel below: the state's disc
+     with its glyph (a check for done, a cross for failed), the text in Ink on a 12 % tint of the state colour. The
+     disc and its glyph are pseudo-elements, so a site's own markup (an empty <p>, <div> or <span> with
+     data-hs-status) needs nothing more and the text stays the element's only content. Flex keeps the disc beside
+     the first line in a narrow column (www's header newsletter) and when a site centres the text (ENEROOO). */
   [data-hs-status] {
     margin-top: calc(var(--spacing) * 3);
-    font-size: var(--text-sm);
-    line-height: 1.4;
+    font-size: 0.9375rem;
+    line-height: 1.45;
   }
-  [data-hs-status].hs-status-success { color: var(--color-success); }
-  [data-hs-status].hs-status-error { color: var(--color-error); }
+  [data-hs-status]:is(.hs-status-success, .hs-status-error):not([hidden]) {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    column-gap: 0.625rem;
+    padding: 0.6875rem 0.875rem;
+    /* The smaller of the two theme radii: 8 px on the HARDWARIO themes; on er3o (pill fields) the box radius. */
+    border-radius: min(var(--radius-field), var(--radius-box));
+    /* Without color-mix the Panel ground keeps Ink readable (see .hwio-form-done). */
+    background-color: var(--color-base-200);
+    color: var(--color-base-content);
+    text-align: start;
+    overflow-wrap: anywhere;
+    /* Invisible, except in forced colours, where the tint is dropped and the outline keeps the message's edge. */
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    [data-hs-status].hs-status-success:not([hidden]) { background-color: color-mix(in oklab, var(--color-success) 12%, transparent); }
+    [data-hs-status].hs-status-error:not([hidden]) { background-color: color-mix(in oklab, var(--color-error) 12%, transparent); }
+  }
+  /* The disc (::before, in the flow) and its glyph (::after, laid over it), centred on the first line. Decorative:
+     empty content puts nothing in the accessibility tree; the words carry the state. */
+  [data-hs-status]:is(.hs-status-success, .hs-status-error):not([hidden])::before,
+  [data-hs-status]:is(.hs-status-success, .hs-status-error):not([hidden])::after {
+    content: '';
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: calc((1lh - 1.125rem) / 2);
+    border-radius: 50%;
+  }
+  [data-hs-status]:is(.hs-status-success, .hs-status-error):not([hidden])::after {
+    position: absolute;
+    top: 0.6875rem;
+    inset-inline-start: 0.875rem;
+    mask-position: center;
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+  [data-hs-status].hs-status-success:not([hidden])::before { background-color: var(--color-success); }
+  [data-hs-status].hs-status-error:not([hidden])::before { background-color: var(--color-error); }
+  /* The glyphs of the guidelines' status discs (company/docs templates/brandbook.typ, mark-disc), on a 24 px grid:
+     the check of done and the cross of failed, stroke 12 % of the disc, round caps. */
+  [data-hs-status].hs-status-success:not([hidden])::after {
+    background-color: var(--color-success-content);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.88' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.72 12.72l3.84 3.6 6.96-7.92'/%3E%3C/svg%3E");
+  }
+  [data-hs-status].hs-status-error:not([hidden])::after {
+    background-color: var(--color-error-content);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.88' stroke-linecap='round'%3E%3Cpath d='M7.68 7.68l8.64 8.64M16.32 7.68l-8.64 8.64'/%3E%3C/svg%3E");
+  }
+  @media (forced-colors: active) {
+    [data-hs-status]:is(.hs-status-success, .hs-status-error):not([hidden])::before { forced-color-adjust: none; background-color: CanvasText; }
+    [data-hs-status]:is(.hs-status-success, .hs-status-error):not([hidden])::after { forced-color-adjust: none; background-color: Canvas; }
+  }
   /* Success panel of a form that sets data-hs-success-title (built by @hubpav/hwio-web-runtime/forms): the
      state's disc and Ink text on a 12 % tint of the state colour (Brand Guidelines, status messages; D53/D54).
      The disc sits beside the title; text and the again button hang under the title (on phones they take the full
@@ -762,6 +823,12 @@ html.hwio-scroll-lock body {
    site's own form markup; and the again button's padding wins over the .btn override above. */
 form[data-hs-state='success'] > :not([data-hs-done]) {
   display: none !important;
+}
+/* Status line (see [data-hs-status] above). Unlayered, so a site's text colour utility on the element cannot set the
+   message in a lighter colour on its tint: www's header newsletter passes the secondary gray, 4.4:1 on the error
+   tint; Ink reaches 11:1 or more on every theme. */
+[data-hs-status]:is(.hs-status-success, .hs-status-error):not([hidden]) {
+  color: var(--color-base-content);
 }
 /* A ghost button whose label lines up with the text above it: at rest only the Ink label shows, on hover the
    ghost tint reaches 16 px either side. */
