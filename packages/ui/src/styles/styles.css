@@ -269,6 +269,8 @@
      The disc sits beside the title; text and the again button hang under the title (on phones they take the full
      width under the disc row). */
   .hwio-form-done {
+    /* A form laid out as a grid (ENEROOO's contact form) must not squeeze the panel into its first column. */
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: calc(var(--spacing) * 4);
