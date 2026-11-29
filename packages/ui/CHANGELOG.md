@@ -1,5 +1,14 @@
 # @hubpav/hwio-ui
 
+## 0.17.1
+
+### Patch Changes
+
+- 386fd9a: The form success panel spans every column of a form laid out as a grid, instead of taking only the first one.
+- @hubpav/hwio-brand@0.17.1
+  - @hubpav/hwio-web-runtime@0.17.1
+  - @hubpav/hwio-web-worker@0.17.1
+
 ## 0.17.0
 
 ### Minor Changes
