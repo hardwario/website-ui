@@ -11,6 +11,9 @@
  * default the Reversed HARDWARIO logo (Red and White, the version for Ink; Brand Guidelines
  * HBG.261028.01 chapter 02), or `brand.logo` for another master (a division's Reversed lockup).
  * Without `brand`, the footer keeps the social bar and the `logo` slot.
+ * From 768 px the social icons sit on the logo's row, centred on its height, and the line runs below both; from
+ * 1280 px the line drops its 40ch measure and takes the row's full width, so every live line is one row (a longer one
+ * still breaks into even lines). Phones keep the column: logo, line, icons.
  *
  * Closing bar (owner, 2026-11-28, option E in Navy): with `brand`, the cross-site strip and the copyright line are one
  * bar along the bottom edge in the theme's `--hwio-footer-bar` (Navy on the HARDWARIO themes): the site names in
@@ -66,16 +69,17 @@ const hasSites = Boolean(sites && sites.items.length > 0);
 
   <div class="container py-12 lg:py-16">
     {brand && (
-      <div class="mb-10 flex flex-col gap-8 border-b border-neutral-content/10 pb-10 md:mb-12 md:flex-row md:items-end md:justify-between" data-hwio-footer-brand>
-        <div class="min-w-0">
+      <div class="mb-10 flex flex-col gap-8 border-b border-neutral-content/10 pb-10 md:mb-12 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-x-8 md:gap-y-0" data-hwio-footer-brand>
+        {/* From 768 px the wrapper dissolves into the grid: logo and icons on row 1, the line across row 2. */}
+        <div class="min-w-0 md:contents">
           {/* The logo's clear space (half the symbol's height) is the row's own spacing: 16 to 20 px. */}
-          <a href={brand.href} aria-label={brand.label} class="inline-block">
+          <a href={brand.href} aria-label={brand.label} class="inline-block md:col-start-1 md:row-start-1 md:justify-self-start">
             <img src={logo.src} width={logo.width} height={logo.height} alt="" class="h-8 w-auto md:h-10" loading="lazy" decoding="async" />
           </a>
-          {brand.line && <p class="mt-4 max-w-[40ch] text-base text-balance text-neutral-content/80 md:mt-5">{brand.line}</p>}
+          {brand.line && <p class="mt-4 max-w-[40ch] text-base text-balance text-neutral-content/80 md:col-span-2 md:row-start-2 md:mt-5 xl:max-w-none">{brand.line}</p>}
         </div>
         {icons.length > 0 && (
-          <div class="flex flex-wrap items-center gap-6 md:gap-5">
+          <div class="flex flex-wrap items-center gap-6 md:col-start-2 md:row-start-1 md:gap-5">
             {icons.map((s) => (
               <a href={s.href} target="_blank" rel="noopener noreferrer" class={iconClass} aria-label={s.label}>
                 <HWioIcon name={s.icon} class="size-7" />
