@@ -84,13 +84,106 @@ export function hwioFoldMessageContext(fields: Record<string, string>, context: 
 
 export type HWioFormEvent = 'generate_lead' | 'newsletter_signup';
 
-export function hwioFormEventPayload(input: { event: HWioFormEvent; formId: string; formName: string; formKind?: string; triggerLocation?: string; pagePath: string }) {
+interface HWioFormParamsInput { formId: string; formName: string; formKind?: string; triggerLocation?: string; pagePath: string }
+
+/** The form parameters every form event carries, under the GTM parameter names. */
+function formParams(input: HWioFormParamsInput) {
   return {
-    event: input.event,
     form_id: input.formId,
     form_name: input.formName,
     form_kind: input.formKind ?? input.formName,
     ...(input.triggerLocation ? { trigger_location: input.triggerLocation } : {}),
     page_path: input.pagePath,
+  };
+}
+
+export function hwioFormEventPayload(input: HWioFormParamsInput & { event: HWioFormEvent }) {
+  return { event: input.event, ...formParams(input) };
+}
+
+/**
+ * Why a submit attempt failed, as pushed in the `form_error` event:
+ * - `turnstile_missing`: the anti-spam check waits for the visitor (the box is shown and not ticked,
+ *   or the tick expired or timed out);
+ * - `turnstile_pending`: the check was still running when the submit gave up waiting for it;
+ * - `turnstile_unavailable`: the check could not run (script blocked or failed, unsupported browser,
+ *   a widget error);
+ * - `worker_4xx` / `worker_5xx`: the forms Worker refused the submission (the status travels as
+ *   `error_status`);
+ * - `network`: no answer from the Worker (offline, blocked, CORS);
+ * - `config`: the form lacks `data-hs-endpoint` or `data-hs-form-guid`.
+ */
+export type HWioFormErrorReason =
+  | 'turnstile_missing'
+  | 'turnstile_pending'
+  | 'turnstile_unavailable'
+  | 'worker_4xx'
+  | 'worker_5xx'
+  | 'network'
+  | 'config';
+
+/**
+ * Turnstile widget states the turnstile runtime records on the form (`hwioTurnstileState`):
+ * `loading` (script loading), `pending` (rendered, checking), `interactive` (the box asks for a tick),
+ * `solved` (a token is in the form), `expired` (the token expired), `timeout` (the box was not ticked
+ * in time), `error` (a widget error), `unsupported` (browser not supported), `failed` (the script did not
+ * load or the widget did not render).
+ */
+export type HWioTurnstileState = 'loading' | 'pending' | 'interactive' | 'solved' | 'expired' | 'timeout' | 'error' | 'unsupported' | 'failed';
+
+/** The failure reason for a submit that found no Turnstile token, from the widget's state. */
+export function hwioTurnstileErrorReason(state: HWioTurnstileState | undefined): HWioFormErrorReason {
+  switch (state) {
+    case 'interactive':
+    case 'expired':
+    case 'timeout':
+      return 'turnstile_missing';
+    case 'loading':
+    case 'pending':
+      return 'turnstile_pending';
+    default:
+      return 'turnstile_unavailable';
+  }
+}
+
+/**
+ * The failure reason for a Worker request: `network` when no response arrived (no status), otherwise
+ * the status class. fetch follows redirects, so a failed response is 400 or higher in practice.
+ */
+export function hwioSubmitErrorReason(status: number | undefined): HWioFormErrorReason {
+  if (!status) return 'network';
+  return status >= 500 ? 'worker_5xx' : 'worker_4xx';
+}
+
+export interface HWioFormErrorLabels {
+  /** The generic error (`data-hs-error-msg`). */
+  error: string;
+  /** The check could not run or finish (`data-hs-turnstile-msg`). */
+  turnstile?: string;
+  /** The check waits for the visitor's tick (`data-hs-turnstile-missing-msg`). */
+  turnstileMissing?: string;
+}
+
+/**
+ * The status line for a failed submit. Each Turnstile message falls back to the more general one, so a
+ * site that sets neither keeps its generic error.
+ */
+export function hwioFormErrorMessage(reason: HWioFormErrorReason, labels: HWioFormErrorLabels): string {
+  if (reason === 'turnstile_missing') return labels.turnstileMissing || labels.turnstile || labels.error;
+  if (reason === 'turnstile_pending' || reason === 'turnstile_unavailable') return labels.turnstile || labels.error;
+  return labels.error;
+}
+
+/**
+ * The `form_error` dataLayer event: the form parameters of `generate_lead` plus the reason and, for a
+ * Worker answer, its HTTP status. Never field values, e-mail addresses or the Worker's error text (a
+ * HubSpot error can quote a field).
+ */
+export function hwioFormErrorPayload(input: HWioFormParamsInput & { reason: HWioFormErrorReason; status?: number }) {
+  return {
+    event: 'form_error' as const,
+    ...formParams(input),
+    error_reason: input.reason,
+    ...(input.status ? { error_status: input.status } : {}),
   };
 }

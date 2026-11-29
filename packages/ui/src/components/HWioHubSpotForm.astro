@@ -1,7 +1,8 @@
 ---
 /**
  * Declarative HubSpot form posting through the website-forms Worker. Honeypot (class, not inline
- * style), hs_language, lazy Turnstile, status line and dataLayer event are built in.
+ * style), hs_language, lazy Turnstile (shown only when it needs the visitor's tick), status line and
+ * dataLayer events (the configured success event, `form_error` on every failed attempt) are built in.
  */
 import type { HWioFieldDef } from '../types';
 import HWioFormField from './HWioFormField.astro';
@@ -9,8 +10,13 @@ import HWioTurnstile from './HWioTurnstile.astro';
 interface Props {
   form: { key: string; guid: string; endpoint: string; event?: 'generate_lead' | 'newsletter_signup'; enrich?: boolean; kind?: string; source?: string };
   fields: HWioFieldDef[];
-  /** turnstile: shown when the anti-spam widget produced no token (falls back to `error`). */
-  labels: { submit: string; sending: string; success: string; error: string; turnstile?: string };
+  /**
+   * turnstileMissing: shown when the anti-spam check waits for the visitor's tick (the box is shown and not ticked,
+   * or the tick expired); in the grid layout the box sits above the submit button, in the inline layout below it.
+   * turnstile: shown when the check could not run or finish (script blocked, unsupported browser).
+   * turnstileMissing falls back to turnstile, turnstile to error.
+   */
+  labels: { submit: string; sending: string; success: string; error: string; turnstile?: string; turnstileMissing?: string };
   locale: string;
   turnstileSiteKey?: string;
   layout?: 'grid' | 'inline';
@@ -35,6 +41,7 @@ const LAYOUT = { grid: 'grid grid-cols-1 gap-4 md:grid-cols-2', inline: 'flex fl
   data-hs-success-msg={labels.success}
   data-hs-error-msg={labels.error}
   data-hs-turnstile-msg={labels.turnstile}
+  data-hs-turnstile-missing-msg={labels.turnstileMissing}
 >
   <div class={LAYOUT[layout]}>
     {fields.map((field) => <HWioFormField field={field} />)}

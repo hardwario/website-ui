@@ -1,0 +1,6 @@
+---
+"@hubpav/hwio-web-runtime": minor
+"@hubpav/hwio-ui": minor
+---
+
+Forms say why a submit failed and count every failure. The Turnstile widget renders with `appearance: 'interaction-only'`, so the box shows only when Turnstile needs the visitor's tick (a container `data-appearance` opts out), and its state is kept on the form. A submit while the box waits for a tick (or after the tick expired) ends at once with the new message `labels.turnstileMissing` on `HWioHubSpotForm` (`data-hs-turnstile-missing-msg`), which falls back to `labels.turnstile`, then to `labels.error`; a check that cannot run keeps `labels.turnstile`. Every failed attempt pushes `{ event: 'form_error', form_id, form_name, form_kind, trigger_location, page_path, error_reason, error_status }` to the dataLayer (not consent-gated, no field values), with `error_reason` one of `turnstile_missing`, `turnstile_pending`, `turnstile_unavailable`, `worker_4xx`, `worker_5xx`, `network`, `config`; `hwioSubmitForm` results carry the same `reason`. A Turnstile script that failed to load is now loaded again on the next attempt. Sites add the copy for `labels.turnstileMissing` in their dictionaries (wording in the web-runtime README).

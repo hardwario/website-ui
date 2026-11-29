@@ -22,5 +22,6 @@ export const FIXTURES = [
   { slug: 'breadcrumbs', title: 'HWioBreadcrumbs + HWioNotFound', file: 'Misc' },
   { slug: 'footer', title: 'HWioFooter', file: 'Footer' },
   { slug: 'consent', title: 'HWioCookieConsent', file: 'Consent', standalone: true },
+  { slug: 'form-errors', title: 'HWioHubSpotForm error states (Turnstile, form_error)', file: 'FormErrors', standalone: true },
 ] as const;
 export type FixtureSlug = (typeof FIXTURES)[number]['slug'];
