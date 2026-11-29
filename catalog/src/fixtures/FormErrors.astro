@@ -1,0 +1,30 @@
+---
+import HWioHubSpotForm from '@hubpav/hwio-ui/components/HWioHubSpotForm.astro';
+// Cloudflare's always-pass test sitekey: the widget works on any hostname and never counts in HARDWARIO's
+// Turnstile analytics. The behaviour tests replace the Turnstile script with a stub that plays each widget state.
+const TEST_SITEKEY = '1x00000000000000000000AA';
+const ENDPOINT = 'https://submit.hardwario.com/api/submit';
+const GUID = '00000000-0000-0000-0000-000000000000';
+---
+<div class="container max-w-3xl py-16">
+  <h2 class="mb-3">Form error states</h2>
+  <p class="hwio-muted mb-10">The Turnstile box shows only when it needs the visitor's tick. A submit without its token says why (box not ticked, or the check could not run); every failed attempt pushes a <code>form_error</code> event to the dataLayer. In the grid layout the box sits above the button; in the inline layout it sits below, and a site's message says so.</p>
+  <HWioHubSpotForm
+    form={{ key: 'contact', guid: GUID, endpoint: ENDPOINT, event: 'generate_lead', kind: 'catalog-contact', source: 'catalog-form-errors' }}
+    fields={[
+      { name: 'firstName', label: 'First name', required: true, half: true, autocomplete: 'given-name' },
+      { name: 'email', label: 'Work email', type: 'email', required: true, half: true, autocomplete: 'email' },
+      { name: 'message', label: 'Message', type: 'textarea', required: true },
+    ]}
+    labels={{
+      submit: 'Send request',
+      sending: 'Sending…',
+      success: 'Thank you. We will get back to you within two working days.',
+      error: 'Something went wrong. Please try again or write to ask@hardwario.com.',
+      turnstile: 'The anti-spam check could not run in this browser. Please try again or write to ask@hardwario.com.',
+      turnstileMissing: 'Please confirm you are not a robot: tick the box above the button.',
+    }}
+    locale="en"
+    turnstileSiteKey={TEST_SITEKEY}
+  />
+</div>

@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hwioBuildSubmitPayload, hwioPageUri, hwioGaClientId, hwioFoldMessageContext, hwioFormEventPayload, hwioSubmitAttribution } from '../dist/forms-core.js';
+import {
+  hwioBuildSubmitPayload, hwioPageUri, hwioGaClientId, hwioFoldMessageContext, hwioFormEventPayload, hwioSubmitAttribution,
+  hwioFormErrorPayload, hwioFormErrorMessage, hwioSubmitErrorReason, hwioTurnstileErrorReason,
+} from '../dist/forms-core.js';
 import { hwioAttributionFromSearch } from '../dist/attribution.js';
 
 test('submit payload matches the website-forms Worker contract', () => {
@@ -58,6 +61,43 @@ test('message context folds into the message field and removes UI-only fields', 
 
 test('form event payload keeps the GTM parameter names', () => {
   assert.deepEqual(hwioFormEventPayload({ event: 'generate_lead', formId: 'g', formName: 'contact', pagePath: '/contact/' }), { event: 'generate_lead', form_id: 'g', form_name: 'contact', form_kind: 'contact', page_path: '/contact/' });
+});
+
+test('a Turnstile state maps to the reason the visitor is told about', () => {
+  for (const state of ['interactive', 'expired', 'timeout']) assert.equal(hwioTurnstileErrorReason(state), 'turnstile_missing', state);
+  for (const state of ['loading', 'pending']) assert.equal(hwioTurnstileErrorReason(state), 'turnstile_pending', state);
+  for (const state of ['error', 'unsupported', 'failed', 'solved', undefined]) assert.equal(hwioTurnstileErrorReason(state), 'turnstile_unavailable', String(state));
+});
+
+test('a Worker answer maps to its status class, no answer to network', () => {
+  assert.equal(hwioSubmitErrorReason(undefined), 'network');
+  assert.equal(hwioSubmitErrorReason(0), 'network');
+  for (const status of [400, 403, 429]) assert.equal(hwioSubmitErrorReason(status), 'worker_4xx', String(status));
+  for (const status of [500, 502, 503]) assert.equal(hwioSubmitErrorReason(status), 'worker_5xx', String(status));
+});
+
+test('the missing-tick message falls back to the Turnstile message, then to the generic error', () => {
+  const all = { error: 'E', turnstile: 'T', turnstileMissing: 'M' };
+  assert.equal(hwioFormErrorMessage('turnstile_missing', all), 'M');
+  assert.equal(hwioFormErrorMessage('turnstile_missing', { error: 'E', turnstile: 'T' }), 'T');
+  assert.equal(hwioFormErrorMessage('turnstile_missing', { error: 'E' }), 'E');
+  assert.equal(hwioFormErrorMessage('turnstile_missing', { error: 'E', turnstile: '', turnstileMissing: '' }), 'E');
+  for (const reason of ['turnstile_pending', 'turnstile_unavailable']) {
+    assert.equal(hwioFormErrorMessage(reason, all), 'T', reason);
+    assert.equal(hwioFormErrorMessage(reason, { error: 'E', turnstileMissing: 'M' }), 'E', reason);
+  }
+  for (const reason of ['worker_4xx', 'worker_5xx', 'network', 'config']) assert.equal(hwioFormErrorMessage(reason, all), 'E', reason);
+});
+
+test('form_error carries the generate_lead form parameters, the reason and the status only', () => {
+  const base = { formId: 'g', formName: 'contact', formKind: 'studio-brief', triggerLocation: 'studio-form', pagePath: '/cs/' };
+  const lead = hwioFormEventPayload({ event: 'generate_lead', ...base });
+  const error = hwioFormErrorPayload({ ...base, reason: 'worker_5xx', status: 502 });
+  assert.deepEqual(error, { ...lead, event: 'form_error', error_reason: 'worker_5xx', error_status: 502 });
+  assert.deepEqual(Object.keys(error), ['event', 'form_id', 'form_name', 'form_kind', 'trigger_location', 'page_path', 'error_reason', 'error_status']);
+  assert.deepEqual(hwioFormErrorPayload({ formId: 'g', formName: 'contact', pagePath: '/contact/', reason: 'turnstile_missing' }), {
+    event: 'form_error', form_id: 'g', form_name: 'contact', form_kind: 'contact', page_path: '/contact/', error_reason: 'turnstile_missing',
+  });
 });
 
 test('first touch: the earliest source wins per key, empty values never count', async () => {

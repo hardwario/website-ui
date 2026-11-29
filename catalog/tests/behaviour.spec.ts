@@ -336,3 +336,138 @@ test.describe('consent banner', () => {
     await expect(banner(page)).toBeHidden();
   });
 });
+
+// Form errors: a submit without a Turnstile token says why, and every failed attempt pushes one
+// `form_error` dataLayer event with the form's generate_lead parameters, the reason and the HTTP status.
+// The Turnstile script is replaced by a stub that plays one widget state (no Cloudflare in CI), and the
+// Worker by a route.
+test.describe('form errors', () => {
+  type StubMode = 'pass' | 'interactive' | 'expired' | 'error' | 'unsupported';
+  const TURNSTILE = /^https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/;
+  const ENDPOINT = 'https://submit.hardwario.com/api/submit';
+  const GUID = '00000000-0000-0000-0000-000000000000';
+  const MSG = {
+    missing: 'Please confirm you are not a robot: tick the box above the button.',
+    turnstile: 'The anti-spam check could not run in this browser. Please try again or write to ask@hardwario.com.',
+    error: 'Something went wrong. Please try again or write to ask@hardwario.com.',
+    success: 'Thank you. We will get back to you within two working days.',
+  };
+  const stub = (mode: StubMode) => `
+    window.__turnstileStub = { renders: [] };
+    window.turnstile = {
+      render(el, opts) {
+        window.__turnstileStub.renders.push({ appearance: opts.appearance });
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'cf-turnstile-response';
+        el.appendChild(input);
+        setTimeout(() => {
+          const mode = ${JSON.stringify(mode)};
+          if (mode === 'pass') { input.value = 'stub-token'; opts.callback('stub-token'); }
+          if (mode === 'interactive') opts['before-interactive-callback']();
+          if (mode === 'expired') { input.value = 'stale-token'; opts.callback('stale-token'); opts['expired-callback'](); }
+          if (mode === 'error') opts['error-callback']('300030');
+          if (mode === 'unsupported') opts['unsupported-callback']();
+        }, 50);
+        return String(window.__turnstileStub.renders.length);
+      },
+      reset() {},
+      remove() {},
+    };`;
+  const form = (page: Page) => page.locator('form[data-hs-form="contact"]');
+  const status = (page: Page) => form(page).locator('[data-hs-status]');
+  const formErrors = (page: Page) => page.evaluate(() => ((window as unknown as { dataLayer?: Record<string, unknown>[] }).dataLayer ?? []).filter((e) => e.event === 'form_error'));
+
+  /** Stubs Turnstile (or blocks it), answers the Worker with `worker`, counts the POSTs that reach it. */
+  async function open(page: Page, turnstile: StubMode | 'blocked', worker: number | 'abort' = 200) {
+    const posts: string[] = [];
+    await page.route(TURNSTILE, (route) => (turnstile === 'blocked' ? route.abort() : route.fulfill({ contentType: 'text/javascript', body: stub(turnstile) })));
+    await page.route(ENDPOINT, async (route) => {
+      const request = route.request();
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST' };
+      if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      posts.push(request.postData() ?? '');
+      if (worker === 'abort') return route.abort();
+      return route.fulfill({ status: worker, headers: cors, contentType: 'application/json', body: JSON.stringify(worker === 200 ? { ok: true } : { ok: false, error: 'stub' }) });
+    });
+    await page.goto('/hwio/form-errors/');
+    return posts;
+  }
+
+  async function submit(page: Page) {
+    await form(page).locator('[name="firstName"]').fill('Ada');
+    await form(page).locator('[name="email"]').fill('ada@example.com');
+    await form(page).locator('[name="message"]').fill('Hello');
+    await form(page).getByRole('button', { name: 'Send request' }).click();
+  }
+
+  test('the widget is drawn with appearance interaction-only', async ({ page }) => {
+    await open(page, 'pass');
+    await form(page).locator('[name="firstName"]').focus();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __turnstileStub?: { renders: { appearance: string }[] } }).__turnstileStub?.renders)).toEqual([{ appearance: 'interaction-only' }]);
+  });
+
+  test('a box shown and not ticked: the visitor is asked to tick it at once, nothing is sent, each attempt is counted', async ({ page }) => {
+    const posts = await open(page, 'interactive');
+    await submit(page);
+    // Well under the 4 s token wait: a box waiting for the visitor ends the wait.
+    await expect(status(page)).toHaveText(MSG.missing, { timeout: 2000 });
+    await expect(form(page).getByRole('button', { name: 'Send request' })).toBeEnabled();
+    await form(page).getByRole('button', { name: 'Send request' }).click();
+    await expect.poll(async () => (await formErrors(page)).length).toBe(2);
+    const events = await formErrors(page);
+    expect(events[0]).toEqual({
+      event: 'form_error', form_id: GUID, form_name: 'contact', form_kind: 'catalog-contact', trigger_location: 'catalog-form-errors',
+      page_path: '/hwio/form-errors/', error_reason: 'turnstile_missing',
+    });
+    expect(JSON.stringify(events)).not.toContain('ada@example.com');
+    expect(posts).toEqual([]);
+  });
+
+  test('an expired token counts as missing', async ({ page }) => {
+    const posts = await open(page, 'expired');
+    await submit(page);
+    await expect(status(page)).toHaveText(MSG.missing, { timeout: 8000 });
+    expect((await formErrors(page)).map((e) => e.error_reason)).toEqual(['turnstile_missing']);
+    expect(posts).toEqual([]);
+  });
+
+  for (const turnstile of ['blocked', 'error', 'unsupported'] as const) {
+    test(`a check that cannot run (${turnstile}): the could-not-run message and turnstile_unavailable`, async ({ page }) => {
+      const posts = await open(page, turnstile);
+      await submit(page);
+      await expect(status(page)).toHaveText(MSG.turnstile, { timeout: 3000 });
+      expect((await formErrors(page)).map((e) => e.error_reason)).toEqual(['turnstile_unavailable']);
+      expect(posts).toEqual([]);
+    });
+  }
+
+  for (const [answer, reason] of [[403, 'worker_4xx'], [503, 'worker_5xx']] as const) {
+    test(`the Worker answers ${answer}: the generic error and ${reason} with the status`, async ({ page }) => {
+      const posts = await open(page, 'pass', answer);
+      await submit(page);
+      await expect(status(page)).toHaveText(MSG.error);
+      const events = await formErrors(page);
+      expect(events.map((e) => [e.error_reason, e.error_status])).toEqual([[reason, answer]]);
+      expect(posts).toHaveLength(1);
+      expect(JSON.parse(posts[0]).turnstileToken).toBe('stub-token');
+    });
+  }
+
+  test('no answer from the Worker: the generic error and network', async ({ page }) => {
+    await open(page, 'pass', 'abort');
+    await submit(page);
+    await expect(status(page)).toHaveText(MSG.error);
+    const events = await formErrors(page);
+    expect(events.map((e) => e.error_reason)).toEqual(['network']);
+    expect(events[0]).not.toHaveProperty('error_status');
+  });
+
+  test('a successful submit pushes no form_error', async ({ page }) => {
+    const posts = await open(page, 'pass', 200);
+    await submit(page);
+    await expect(status(page)).toHaveText(MSG.success);
+    expect(posts).toHaveLength(1);
+    expect(await formErrors(page)).toEqual([]);
+  });
+});

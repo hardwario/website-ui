@@ -1,15 +1,33 @@
 import { hwioMount } from './mount.js';
 import { hwioResolvedScheme } from './theme.js';
+import type { HWioTurnstileState } from './forms-core.js';
+
+export type { HWioTurnstileState };
 
 const SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
+interface TurnstileRenderOptions {
+  sitekey: string;
+  theme?: 'light' | 'dark' | 'auto';
+  size?: HWioTurnstileSize;
+  appearance?: HWioTurnstileAppearance;
+  callback?: (token: string) => void;
+  'error-callback'?: (code: string) => boolean | void;
+  'expired-callback'?: () => void;
+  'timeout-callback'?: () => void;
+  'before-interactive-callback'?: () => void;
+  'after-interactive-callback'?: () => void;
+  'unsupported-callback'?: () => void;
+}
+
 interface TurnstileApi {
-  render: (el: HTMLElement, opts: { sitekey: string; theme?: 'light' | 'dark' | 'auto'; size?: HWioTurnstileSize }) => string | undefined;
+  render: (el: HTMLElement, opts: TurnstileRenderOptions) => string | undefined;
   reset: (id?: string) => void;
   remove: (id: string) => void;
 }
 
 type HWioTurnstileSize = 'normal' | 'compact' | 'flexible';
+type HWioTurnstileAppearance = 'always' | 'execute' | 'interaction-only';
 
 /**
  * The widget has a fixed width (normal 300 px, compact 150 x 140 px), so a phone-width card or
@@ -26,9 +44,21 @@ function widgetSize(container: HTMLElement): HWioTurnstileSize {
   return width < 300 ? 'compact' : 'normal';
 }
 
+/**
+ * Managed mode passes almost every visitor without a box (99.93 % non-interactive solves on the
+ * HARDWARIO widget, 2026-11-08), so the widget stays out of sight unless Turnstile needs the tick
+ * (`interaction-only`). A `data-appearance` on the container wins.
+ */
+function widgetAppearance(container: HTMLElement): HWioTurnstileAppearance {
+  const requested = container.dataset.appearance;
+  return requested === 'always' || requested === 'execute' ? requested : 'interaction-only';
+}
+
 export type HWioTurnstileForm = HTMLFormElement & {
   hwioLoadTurnstile?: () => void;
   hwioTurnstileWidgetId?: string;
+  /** What the widget is doing; the submit handler reads it to tell the visitor why nothing was sent. */
+  hwioTurnstileState?: HWioTurnstileState;
   hwLoadTurnstile?: () => void; // legacy-ok
   hwTurnstileWidgetId?: string; // legacy-ok
 };
@@ -47,7 +77,8 @@ function loadApi(): Promise<TurnstileApi> {
     const existing = document.querySelector<HTMLScriptElement>(`script[src="${SRC}"]`);
     const script = existing ?? document.createElement('script');
     script.addEventListener('load', () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile loaded without its API'))), { once: true });
-    script.addEventListener('error', () => { delete window.__hwioTurnstileLoader; reject(new Error('Turnstile failed to load')); }, { once: true });
+    // The failed element goes too, so the next attempt loads a new one instead of waiting on this one.
+    script.addEventListener('error', () => { delete window.__hwioTurnstileLoader; script.remove(); reject(new Error('Turnstile failed to load')); }, { once: true });
     if (!existing) {
       script.src = SRC;
       script.async = true;
@@ -59,8 +90,25 @@ function loadApi(): Promise<TurnstileApi> {
 
 interface HWioTurnstileWidget { container: HTMLElement; form: HWioTurnstileForm; id: string }
 
-function draw(api: TurnstileApi, container: HTMLElement): string | undefined {
-  return api.render(container, { sitekey: container.dataset.sitekey ?? '', theme: hwioResolvedScheme(), size: widgetSize(container) });
+function draw(api: TurnstileApi, container: HTMLElement, form: HWioTurnstileForm): string | undefined {
+  const set = (state: HWioTurnstileState) => () => { form.hwioTurnstileState = state; };
+  form.hwioTurnstileState = 'pending';
+  const id = api.render(container, {
+    sitekey: container.dataset.sitekey ?? '',
+    theme: hwioResolvedScheme(),
+    size: widgetSize(container),
+    appearance: widgetAppearance(container),
+    callback: set('solved'),
+    'expired-callback': set('expired'),
+    'timeout-callback': set('timeout'),
+    'before-interactive-callback': set('interactive'),
+    'after-interactive-callback': () => { if (form.hwioTurnstileState === 'interactive') form.hwioTurnstileState = 'pending'; },
+    // Returns nothing, so Turnstile keeps its own retry.
+    'error-callback': () => { form.hwioTurnstileState = 'error'; },
+    'unsupported-callback': set('unsupported'),
+  });
+  if (id === undefined) form.hwioTurnstileState = 'failed';
+  return id;
 }
 
 function storeId(form: HWioTurnstileForm, id: string) {
@@ -95,7 +143,7 @@ export function hwioTurnstileRuntime() {
     if (!api) return;
     widgets = widgets.filter((w) => w.container.isConnected).map((w) => {
       try { api.remove(w.id); } catch { /* gone */ }
-      const id = draw(api, w.container);
+      const id = draw(api, w.container, w.form);
       if (id === undefined) return w;
       storeId(w.form, id);
       return { ...w, id };
@@ -119,7 +167,7 @@ export function hwioTurnstileRuntime() {
       const render = (api: TurnstileApi) => {
         if (signal.aborted || !container.isConnected || state === 'rendered') return;
         state = 'rendered';
-        const id = draw(api, container);
+        const id = draw(api, container, form);
         if (id !== undefined) {
           widgets.push({ container, form, id });
           storeId(form, id);
@@ -128,7 +176,12 @@ export function hwioTurnstileRuntime() {
       const load = () => {
         if (state !== 'idle') return;
         state = 'loading';
-        loadApi().then(render).catch(() => { if (!signal.aborted) state = 'idle'; });
+        form.hwioTurnstileState = 'loading';
+        loadApi().then(render).catch(() => {
+          if (signal.aborted) return;
+          state = 'idle';
+          form.hwioTurnstileState = 'failed';
+        });
       };
       form.hwioLoadTurnstile = load;
       form.hwLoadTurnstile = load; // legacy-ok
@@ -140,18 +193,31 @@ export function hwioTurnstileRuntime() {
   return hwioMount('turnstile', { bind, cleanup });
 }
 
-/** Waits (bounded) for the lazily rendered widget to produce a token before the form is snapshotted. */
+/** The form's current Turnstile token, or '' (none yet, or the last one expired). */
+export function hwioTurnstileToken(form: HWioTurnstileForm): string {
+  if (form.hwioTurnstileState === 'expired') return '';
+  return form.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')?.value ?? '';
+}
+
+/** States in which waiting longer brings no token: the visitor has to act, or the check cannot run. */
+const SETTLED: ReadonlySet<HWioTurnstileState> = new Set(['interactive', 'timeout', 'error', 'unsupported', 'failed']);
+
+/**
+ * Waits (bounded) for the lazily rendered widget to produce a token before the form is snapshotted.
+ * Stops early when no token can come without the visitor (the box is shown) or at all (the check failed).
+ */
 export async function hwioEnsureTurnstileToken(form: HWioTurnstileForm, timeoutMs = 4000): Promise<void> {
-  const token = () => form.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')?.value ?? '';
-  if (!form.querySelector('.cf-turnstile') || token()) return;
+  if (!form.querySelector('.cf-turnstile') || hwioTurnstileToken(form)) return;
   form.hwioLoadTurnstile?.();
   const start = performance.now();
-  while (!token() && performance.now() - start < timeoutMs) {
+  while (!hwioTurnstileToken(form) && !(form.hwioTurnstileState && SETTLED.has(form.hwioTurnstileState)) && performance.now() - start < timeoutMs) {
     await new Promise((r) => setTimeout(r, 100));
   }
 }
 
 export function hwioResetTurnstile(form: HWioTurnstileForm): void {
   const id = form.hwioTurnstileWidgetId;
-  if (id) window.turnstile?.reset(id);
+  if (!id) return;
+  form.hwioTurnstileState = 'pending';
+  window.turnstile?.reset(id);
 }
