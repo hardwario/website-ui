@@ -15,6 +15,9 @@
 
 /* The package's own component sources, so Tailwind emits the classes they use. */
 @source "../components";
+/* Classes the web runtime puts on elements it builds (the forms success panel's again button), so they exist
+   whatever components a site imports and also for a site's own form markup. */
+@source inline("btn btn-ghost");
 
 @theme inline {
   --font-sans: var(--hwio-font-sans);
@@ -261,6 +264,66 @@
   }
   [data-hs-status].hs-status-success { color: var(--color-success); }
   [data-hs-status].hs-status-error { color: var(--color-error); }
+  /* Success panel of a form that sets data-hs-success-title (built by @hubpav/hwio-web-runtime/forms): the
+     state's disc and Ink text on a 12 % tint of the state colour (Brand Guidelines, status messages; D53/D54).
+     The disc sits beside the title; text and the again button hang under the title (on phones they take the full
+     width under the disc row). */
+  .hwio-form-done {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 5) calc(var(--spacing) * 6);
+    border-radius: var(--radius-box);
+    /* Without color-mix (browsers before 2023) the build would fall back to the solid state colour, where Ink text
+       fails; the Panel ground keeps it readable. */
+    background-color: var(--color-base-200);
+    color: var(--color-base-content);
+    overflow-wrap: break-word;
+    animation: hwio-form-done-in var(--hwio-motion-fast, 200ms) var(--hwio-motion-easing, ease-out) both;
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .hwio-form-done { background-color: color-mix(in oklab, var(--color-success) 12%, transparent); }
+  }
+  .hwio-form-done > :not(.hwio-form-done-disc) { grid-column: 2; }
+  .hwio-form-done-disc {
+    width: 2.25rem;
+    height: 2.25rem;
+    align-self: center;
+  }
+  .hwio-form-done-disc circle { fill: var(--color-success); }
+  .hwio-form-done-disc path {
+    fill: none;
+    stroke: var(--color-success-content);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hwio-form-done-title {
+    align-self: center;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .hwio-form-done-text {
+    margin-top: calc(var(--spacing) * 1);
+    font-size: var(--hwio-type-body-size, 1rem);
+    line-height: var(--hwio-type-body-leading, 1.6);
+  }
+  @keyframes hwio-form-done-in {
+    from { opacity: 0; }
+  }
+  @media (width < 40rem) {
+    .hwio-form-done {
+      column-gap: calc(var(--spacing) * 3);
+      padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
+    }
+    .hwio-form-done-disc { width: 2rem; height: 2rem; }
+    .hwio-form-done > :not(.hwio-form-done-disc, .hwio-form-done-title) { grid-column: 1 / -1; }
+    .hwio-form-done-text { margin-top: calc(var(--spacing) * 3); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hwio-form-done { animation: none; }
+  }
 
   /* Scroll reveal, fail-safe (owner, 2026-10-30): content waiting for its reveal hides only once the
      reveal runtime has started (html.hwio-reveal-on, set by @hubpav/hwio-web-runtime/reveal). Without
@@ -692,4 +755,20 @@ html.hwio-scroll-lock body {
 .select,
 .textarea {
   font-size: 1rem;
+}
+/* Success panel (see .hwio-form-done above). Unlayered, so the state wins over a display utility on a child of a
+   site's own form markup; and the again button's padding wins over the .btn override above. */
+form[data-hs-state='success'] > :not([data-hs-done]) {
+  display: none !important;
+}
+/* A ghost button whose label lines up with the text above it: at rest only the Ink label shows, on hover the
+   ghost tint reaches 16 px either side. */
+.btn.hwio-form-done-again {
+  justify-self: start;
+  height: auto;
+  min-height: var(--size);
+  margin-top: calc(var(--spacing) * 3);
+  margin-inline-start: calc(var(--spacing) * -4);
+  padding-inline: calc(var(--spacing) * 4);
+  text-align: start;
 }

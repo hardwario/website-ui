@@ -44,3 +44,37 @@ Every failed attempt pushes one event to `window.dataLayer` (not consent-gated; 
 `error_reason` is `turnstile_missing`, `turnstile_pending` (the check was still running when the 4 s wait
 ended), `turnstile_unavailable`, `worker_4xx`, `worker_5xx`, `network` or `config`. The form parameters are
 those of the success event (`generate_lead` / `newsletter_signup`).
+
+### Success panel
+
+By default a successful submit writes `data-hs-success-msg` into the form's `[data-hs-status]` line under the
+button (class `hs-status-success`). A form that sets `data-hs-success-title` replaces its content with a confirmation
+panel in place instead (no modal), because a line under the button is easy to miss:
+
+| Attribute (on the `<form>`) | `HWioHubSpotForm` label | What it does |
+|---|---|---|
+| `data-hs-success-title` | `labels.successTitle` | opts in; the panel's title |
+| `data-hs-success-msg` | `labels.success` | the panel's text (the status line's message without the title) |
+| `data-hs-again-label` | `labels.again` | optional; a button under the text that brings the form back |
+
+On success the runtime sets `data-hs-state="success"` on the form and puts
+`<div class="hwio-form-done" data-hs-done role="status" tabindex="-1">` in as its first child (an existing
+`[data-hs-done]` child is reused): a decorative check disc (`aria-hidden`), the title, the text and, with
+`data-hs-again-label`, a `<button type="button" class="btn btn-ghost">`. The panel is labelled by its title and
+described by its text. The stylesheet hides every other child of the form while the state is set, the status line
+stays empty, the panel takes the focus (`preventScroll`) and is scrolled to the middle of the viewport, smoothly
+unless the visitor prefers reduced motion. The again button removes the state and the panel and puts the focus in the
+first field; the form was reset on success, as before. The `generate_lead` / `newsletter_signup` event is pushed
+either way. All text comes from the attributes through `textContent`. Forms without `data-hs-success-title` behave
+as before. Sites with their own form markup add the attributes to the `<form>`; the panel's styles come with
+`@hubpav/hwio-ui/styles.css`.
+
+Copy is the site's. Suggested wording for a contact form (a newsletter form says what it signed up for):
+
+| | `successTitle` | `again` |
+|---|---|---|
+| EN | Message sent | Send another message |
+| CS | Zpráva odeslána | Poslat další zprávu |
+| DE | Nachricht gesendet | Weitere Nachricht senden |
+| SK | Správa odoslaná | Poslať ďalšiu správu |
+| PL | Wiadomość wysłana | Wyślij kolejną wiadomość |

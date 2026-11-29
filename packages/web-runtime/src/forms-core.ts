@@ -187,3 +187,34 @@ export function hwioFormErrorPayload(input: HWioFormParamsInput & { reason: HWio
     ...(input.status ? { error_status: input.status } : {}),
   };
 }
+
+/** What the success panel shows (`hwioFormDone`). */
+export interface HWioFormDone {
+  /** The panel's title (`data-hs-success-title`). */
+  title: string;
+  /** The text under it (`data-hs-success-msg`); empty when the form sets none. */
+  text: string;
+  /** The label of the button that brings the form back (`data-hs-again-label`); no button without it. */
+  again?: string;
+}
+
+/**
+ * The success panel of a form, read from its data attributes (pass `form.dataset`). A form opts in with a
+ * non-empty `data-hs-success-title`; without it this returns null and a successful submit keeps the inline
+ * status line.
+ */
+export function hwioFormDone(data: { hsSuccessTitle?: string; hsSuccessMsg?: string; hsAgainLabel?: string }): HWioFormDone | null {
+  const title = data.hsSuccessTitle?.trim();
+  if (!title) return null;
+  const again = data.hsAgainLabel?.trim();
+  return { title, text: data.hsSuccessMsg?.trim() ?? '', ...(again ? { again } : {}) };
+}
+
+/**
+ * How the success panel is scrolled into view: smoothly, or at once when the visitor prefers reduced motion.
+ * `instant` rather than `auto`, because `auto` follows the page's `scroll-behavior`, which the design system's
+ * base stylesheet sets to `smooth` on `<html>`.
+ */
+export function hwioFormDoneScrollBehavior(reducedMotion: boolean): 'smooth' | 'instant' {
+  return reducedMotion ? 'instant' : 'smooth';
+}

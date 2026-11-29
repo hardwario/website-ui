@@ -471,3 +471,159 @@ test.describe('form errors', () => {
     expect(await formErrors(page)).toEqual([]);
   });
 });
+
+// Form success: a form with data-hs-success-title (labels.successTitle) replaces its content with a confirmation
+// panel, scrolled into view and focused; the again button brings the reset form back. A form without the title keeps
+// the status line. The Worker is a route; consent is stubbed so the generate_lead push can be checked.
+test.describe('form success', () => {
+  const ENDPOINT = 'https://submit.hardwario.com/api/submit';
+  const GUID = '00000000-0000-0000-0000-000000000000';
+  const TITLE = 'Message sent';
+  const TEXT = 'Thanks, we received your message. We will get back to you within two working days.';
+  const contact = (page: Page) => page.locator('form[data-hs-form="contact"]');
+  const newsletter = (page: Page) => page.locator('form[data-hs-form="newsletter"]');
+  const panel = (page: Page) => contact(page).locator('[data-hs-done]');
+  type Window2 = Window & { dataLayer?: Record<string, unknown>[]; __scrolls?: { panel: boolean; arg: unknown }[]; __xss?: number };
+
+  async function open(page: Page) {
+    const posts: string[] = [];
+    await page.addInitScript(() => {
+      const w = window as unknown as Window2 & { hwioConsent: unknown };
+      w.hwioConsent = { allows: () => false, canTrack: () => true };
+      w.__scrolls = [];
+      const scrollIntoView = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function (this: Element, arg?: boolean | ScrollIntoViewOptions) {
+        w.__scrolls!.push({ panel: this.hasAttribute('data-hs-done'), arg });
+        return scrollIntoView.call(this, arg);
+      };
+    });
+    await page.route(ENDPOINT, async (route) => {
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST' };
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      posts.push(route.request().postData() ?? '');
+      return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
+    });
+    await page.goto('/hwio/form-success/');
+    return posts;
+  }
+
+  async function fill(page: Page) {
+    await contact(page).locator('[name="firstName"]').fill('Ada');
+    await contact(page).locator('[name="email"]').fill('ada@example.com');
+    await contact(page).locator('[name="message"]').fill('Hello');
+  }
+  const leads = (page: Page) => page.evaluate(() => ((window as unknown as Window2).dataLayer ?? []).filter((e) => e.event === 'generate_lead'));
+  const panelScrolls = (page: Page) => page.evaluate(() => ((window as unknown as Window2).__scrolls ?? []).filter((s) => s.panel).map((s) => s.arg));
+
+  test('a successful submit replaces the form with the panel, scrolled into view and focused', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 420 });
+    const posts = await open(page);
+    await fill(page);
+    // Scroll to the end of the page and submit without Playwright scrolling: the form's top is out of view.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    expect(await contact(page).evaluate((form) => form.getBoundingClientRect().top)).toBeLessThan(0);
+    await contact(page).evaluate((form) => (form as HTMLFormElement).requestSubmit());
+
+    await expect(panel(page)).toBeVisible();
+    await expect(contact(page)).toHaveAttribute('data-hs-state', 'success');
+    expect(await contact(page).evaluate((form) => form.firstElementChild?.hasAttribute('data-hs-done'))).toBe(true);
+    await expect(panel(page)).toHaveAttribute('role', 'status');
+    await expect(panel(page)).toHaveAttribute('tabindex', '-1');
+    await expect(panel(page)).toHaveAccessibleName(TITLE);
+    await expect(panel(page)).toHaveAccessibleDescription(TEXT);
+    await expect(panel(page).locator('.hwio-form-done-title')).toHaveText(TITLE);
+    await expect(panel(page).locator('.hwio-form-done-text')).toHaveText(TEXT);
+    await expect(panel(page).locator('svg')).toHaveAttribute('aria-hidden', 'true');
+    await expect(panel(page).getByRole('button', { name: 'Send another message' })).toHaveAttribute('type', 'button');
+    await expect(panel(page)).toBeFocused();
+    await expect(panel(page)).toBeInViewport({ ratio: 1 });
+    // Every other child is hidden; the status line stays empty.
+    for (const name of ['firstName', 'email', 'message']) await expect(contact(page).locator(`[name="${name}"]`)).toBeHidden();
+    await expect(contact(page).getByRole('button', { name: 'Send message' })).toBeHidden();
+    await expect(contact(page).locator('[data-hs-status]')).toBeHidden();
+    await expect(contact(page).locator('[data-hs-status]')).toHaveText('');
+    // The submission and the success event are unchanged.
+    expect(posts).toHaveLength(1);
+    expect(await leads(page)).toEqual([{ event: 'generate_lead', form_id: GUID, form_name: 'contact', form_kind: 'catalog-contact', trigger_location: 'catalog-form-success', page_path: '/hwio/form-success/' }]);
+  });
+
+  test('the panel scrolls to the middle at once under reduced motion, and smoothly otherwise', async ({ page }) => {
+    await open(page);
+    await fill(page);
+    await contact(page).getByRole('button', { name: 'Send message' }).click();
+    await expect(panel(page)).toBeVisible();
+    expect(await panelScrolls(page)).toEqual([{ block: 'center', behavior: 'instant' }]);
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await panel(page).getByRole('button', { name: 'Send another message' }).click();
+    await fill(page);
+    await contact(page).getByRole('button', { name: 'Send message' }).click();
+    await expect(panel(page)).toBeVisible();
+    expect(await panelScrolls(page)).toEqual([{ block: 'center', behavior: 'instant' }, { block: 'center', behavior: 'smooth' }]);
+  });
+
+  test('the again button brings the reset form back with the focus in its first field, ready for another message', async ({ page }) => {
+    const posts = await open(page);
+    await fill(page);
+    await contact(page).getByRole('button', { name: 'Send message' }).click();
+    await panel(page).getByRole('button', { name: 'Send another message' }).click();
+
+    await expect(panel(page)).toHaveCount(0);
+    await expect(contact(page)).not.toHaveAttribute('data-hs-state');
+    await expect(contact(page).locator('[name="firstName"]')).toBeVisible();
+    await expect(contact(page).locator('[name="firstName"]')).toBeFocused();
+    for (const name of ['firstName', 'email', 'message']) await expect(contact(page).locator(`[name="${name}"]`)).toHaveValue('');
+    await expect(contact(page).getByRole('button', { name: 'Send message' })).toBeEnabled();
+    await expect(contact(page).locator('[data-hs-status]')).toBeHidden();
+
+    await fill(page);
+    await contact(page).getByRole('button', { name: 'Send message' }).click();
+    await expect(panel(page)).toBeFocused();
+    await expect(panel(page)).toHaveCount(1);
+    expect(posts).toHaveLength(2);
+    expect(await leads(page)).toHaveLength(2);
+  });
+
+  test('a form without a success title keeps the status line under the button', async ({ page }) => {
+    const posts = await open(page);
+    await newsletter(page).locator('[name="email"]').fill('ada@example.com');
+    await newsletter(page).getByRole('button', { name: 'Subscribe' }).click();
+    await expect(newsletter(page).locator('[data-hs-status]')).toHaveText('Thank you. You are subscribed.');
+    await expect(newsletter(page).locator('[data-hs-status]')).toHaveClass(/hs-status-success/);
+    await expect(newsletter(page).locator('[data-hs-done]')).toHaveCount(0);
+    await expect(newsletter(page)).not.toHaveAttribute('data-hs-state');
+    await expect(newsletter(page).locator('[name="email"]')).toBeVisible();
+    expect(posts).toHaveLength(1);
+  });
+
+  test('copy from the attributes goes in as text, never as markup', async ({ page }) => {
+    await open(page);
+    const markup = '<img src="x" onerror="window.__xss = 1">';
+    await contact(page).evaluate((form, value) => {
+      form.setAttribute('data-hs-success-title', value);
+      form.setAttribute('data-hs-again-label', value);
+    }, markup);
+    await fill(page);
+    await contact(page).getByRole('button', { name: 'Send message' }).click();
+    await expect(panel(page).locator('.hwio-form-done-title')).toHaveText(markup);
+    await expect(panel(page).getByRole('button')).toHaveText(markup);
+    await expect(panel(page).locator('img')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as Window2).__xss)).toBeUndefined();
+  });
+
+  test('at 320 px the panel fits without a sideways scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await open(page);
+    await fill(page);
+    await contact(page).getByRole('button', { name: 'Send message' }).click();
+    await expect(panel(page)).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    const box = (await panel(page).boundingBox())!;
+    const again = (await panel(page).getByRole('button').boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    expect(again.x).toBeGreaterThanOrEqual(box.x);
+    expect(again.x + again.width).toBeLessThanOrEqual(box.x + box.width);
+    expect(again.height).toBeGreaterThanOrEqual(44);
+  });
+});
