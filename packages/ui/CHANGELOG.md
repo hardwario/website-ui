@@ -1,5 +1,14 @@
 # @hubpav/hwio-ui
 
+## 0.18.1
+
+### Patch Changes
+
+- c2d8a48: The footer's branch map links are block-level (as wide as their text): no visual change; axe no longer reads them as colour-only links inside text (link-in-text-block on Polish pages).
+- @hubpav/hwio-brand@0.18.1
+  - @hubpav/hwio-web-runtime@0.18.1
+  - @hubpav/hwio-web-worker@0.18.1
+
 ## 0.18.0
 
 ### Minor Changes
