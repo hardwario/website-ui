@@ -153,7 +153,7 @@ components:
 
 **Creative North Star: "Devices that bring industrial assets online"**
 
-HARDWARIO designs and manufactures the devices that bring industrial assets online. The web family follows the Brand Guidelines HBG.261028.01 revision 4 (issued 2026-10-30), the master for every HARDWARIO surface: a page is mostly white with Ink type, Blue gives structure (buttons and links), Red marks (kickers) and highlights the one thing per page, and the gradient frames. Web-only rules on top of the guidelines (responsive sizes, breakpoints, states, motion, dark-mode behaviour) are the web layer in website-admin `DESIGN-SYSTEM.md`. This file is regenerated from brand.json, so it matches the shipped tokens.
+HARDWARIO designs and manufactures the devices that bring industrial assets online. The web family follows the Brand Guidelines HBG.261028.01 revision 8 (issued 2026-11-03), the master for every HARDWARIO surface: a page is mostly white with Ink type, Blue gives structure (buttons and links), Red marks (kickers) and highlights the one thing per page, and the gradient frames. Status messages and motion are norm in the guidelines since revision 5 (D53): a state shows its disc and the text in Ink on a 12 % tint of its colour, and motion is calm (ease-out, 200 to 400 ms, nothing bounces). Web-only rules on top of the guidelines (responsive sizes, breakpoints, states, motion details, dark-mode behaviour) are the web layer in website-admin `DESIGN-SYSTEM.md`. This file is regenerated from brand.json, so it matches the shipped tokens.
 
 Key characteristics:
 
@@ -177,7 +177,7 @@ Roles follow the DaisyUI 5 vocabulary so every `@hubpav/hwio-ui` component and e
 | `base-100` / `base-content` | `#252532` on `#ffffff` | page ground |
 | `base-200` / `base-content` | `#252532` on `#f7f7f7` | Panel: cards, zones, alternate sections |
 | `base-300` / `base-content` | `#252532` on `#dcdcdc` | Hairline: rules and thin frames |
-| `info` / `info-content` | `#ffffff` on `#016ad4` | info: a note, nothing to do (Blue, a proposal in the guidelines, D34) |
+| `info` / `info-content` | `#ffffff` on `#016ad4` | info: a note, nothing to do (Blue; status messages are norm since guidelines revision 5, D34, D53) |
 | `success` / `success-content` | `#ffffff` on `#2e7d4f` | done, passed, in limits |
 | `warning` / `warning-content` | `#252532` on `#c76a00` | attention, at risk; never a ground for text (White 3.8:1, Ink 3.9:1) |
 | `error` / `error-content` | `#ffffff` on `#e30427` | failed, critical, stop; in charts the only use of Red |
@@ -245,6 +245,7 @@ Corner radii from the theme: fields 0.5rem, boxes 1rem, selectors 2rem. Borders 
 - **Kicker and lead.** The kicker is the accent-coloured 0.8125rem label above a heading, Bold caps (0.07em tracking); the lead is 1.1875rem secondary text below it.
 - **Icons.** One colour from `--hwio-icon`; they label, never decorate.
 - **Inputs.** Field radius, hairline border, 48px tall; focus ring 2 px `secondary`.
+- **Status messages.** A form's status line and its success panel: the state's disc (a check for done, a cross for failed) and the text in `base-content` on a 12 % tint of the state colour, never colour alone. The forms runtime writes only the text; the disc and its glyph are CSS.
 - **Navigation.** `HWioHeader` with mega panels on wide screens (`desktopFrom="xl"` on sites with five or more items); the current page is marked by a 2 px bar on the header's bottom edge.
 - **Bands.** `HWioStatsBand` (hairline top and bottom, vertical dividers, count-up with tabular numerals), `HWioCtaBand`, `HWioLogoStrip`.
 

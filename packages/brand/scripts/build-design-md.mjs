@@ -15,7 +15,7 @@ const PER_THEME = {
     title: 'HARDWARIO',
     description: 'Blue for buttons and links, Ink text on a white ground, Red kickers, the Red-to-Sky gradient as the signature; Inter in Regular, Semibold (H2, H3) and Bold; a 12-column 1 280 px grid; hairline structure.',
     northStar: 'Devices that bring industrial assets online',
-    overview: 'HARDWARIO designs and manufactures the devices that bring industrial assets online. The web family follows the Brand Guidelines HBG.261028.01 revision 4 (issued 2026-10-30), the master for every HARDWARIO surface: a page is mostly white with Ink type, Blue gives structure (buttons and links), Red marks (kickers) and highlights the one thing per page, and the gradient frames. Web-only rules on top of the guidelines (responsive sizes, breakpoints, states, motion, dark-mode behaviour) are the web layer in website-admin `DESIGN-SYSTEM.md`. This file is regenerated from brand.json, so it matches the shipped tokens.',
+    overview: 'HARDWARIO designs and manufactures the devices that bring industrial assets online. The web family follows the Brand Guidelines HBG.261028.01 {{guidelines}}, the master for every HARDWARIO surface: a page is mostly white with Ink type, Blue gives structure (buttons and links), Red marks (kickers) and highlights the one thing per page, and the gradient frames. Status messages and motion are norm in the guidelines since revision 5 (D53): a state shows its disc and the text in Ink on a 12 % tint of its colour, and motion is calm (ease-out, 200 to 400 ms, nothing bounces). Web-only rules on top of the guidelines (responsive sizes, breakpoints, states, motion details, dark-mode behaviour) are the web layer in website-admin `DESIGN-SYSTEM.md`. This file is regenerated from brand.json, so it matches the shipped tokens.',
     brandRules: '**The Brand Rule.** The Brand Guidelines HBG.261028.01 are the master: nothing on the web contradicts them. Blue `#016ad4` fills buttons and colours links, Ink `#252532` sets text (never pure black), Red `#e30427` marks kickers and the one highlight, and the gradient `linear-gradient(90deg, #e30427, #009cfa)` frames. A web need the guidelines do not cover is a web-layer rule in website-admin `DESIGN-SYSTEM.md`; one that would contradict them goes back to the guidelines as a change request.',
   },
   'hwio-forestry': {
@@ -42,7 +42,11 @@ const yamlStr = (v) => `"${String(v).replace(/"/g, '\\"')}"`;
 
 export function renderDesignMd(brand, themes, themeName) {
   const t = themes[themeName];
-  const meta = PER_THEME[themeName] ?? { title: themeName, description: `${themeName} theme`, northStar: '', overview: '', brandRules: '' };
+  const base = PER_THEME[themeName] ?? { title: themeName, description: `${themeName} theme`, northStar: '', overview: '', brandRules: '' };
+  // The guidelines revision comes from brand.json (`guidelines`), which website-admin's brand-drift.py compares with
+  // company/docs, so the prose cannot fall behind the tokens.
+  const g = brand.guidelines;
+  const meta = { ...base, overview: base.overview.replace('{{guidelines}}', `revision ${g.revision} (issued ${g.issued})`) };
   const font = brand.fonts.families[t.font];
   const dark = themes[`${themeName}-dark`];
   const type = brand.typography.presets[t.typographyKey].roles;
@@ -163,7 +167,7 @@ const ROLE_USE_GUIDELINES = {
   'base-100': 'page ground',
   'base-200': 'Panel: cards, zones, alternate sections',
   'base-300': 'Hairline: rules and thin frames',
-  info: 'info: a note, nothing to do (Blue, a proposal in the guidelines, D34)',
+  info: 'info: a note, nothing to do (Blue; status messages are norm since guidelines revision 5, D34, D53)',
   success: 'done, passed, in limits',
   warning: 'attention, at risk; never a ground for text (White 3.8:1, Ink 3.9:1)',
   error: 'failed, critical, stop; in charts the only use of Red',

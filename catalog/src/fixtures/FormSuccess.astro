@@ -34,4 +34,16 @@ const GUID = '00000000-0000-0000-0000-000000000000';
     locale="en"
     layout="inline"
   />
+  <h3 class="mt-16 mb-3">Status line</h3>
+  <p class="hwio-muted mb-6">After a submit the status line under the button is a compact status message (Brand Guidelines, status messages): the state's disc with a check or a cross, and the text in Ink on a 12 % tint of the state colour. The runtime writes only the text. Errors show here on every form, success on forms without a success title. Specimens at full width and in an 18 rem column with the small secondary text of www's header menu, whose colour the message replaces with Ink:</p>
+  <div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_18rem]" data-catalog-status>
+    <div>
+      <p data-hs-status class="hs-status-success">Thank you. You are subscribed.</p>
+      <p data-hs-status class="hs-status-error">Something went wrong. Please try again or write to ask@hardwario.com.</p>
+    </div>
+    <div data-catalog-status-narrow>
+      <p data-hs-status class="hs-status-success mt-2 text-sm leading-[1.45] text-[var(--hwio-text-secondary)]">Thank you. You are subscribed to the newsletter.</p>
+      <p data-hs-status class="hs-status-error mt-2 text-sm leading-[1.45] text-[var(--hwio-text-secondary)]">Please confirm you are not a robot: tick the box below the field.</p>
+    </div>
+  </div>
 </div>

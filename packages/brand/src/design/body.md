@@ -54,6 +54,7 @@ Corner radii from the theme: fields {{radiusField}}, boxes {{radiusBox}}, select
 - **Kicker and lead.** The kicker is the accent-coloured {{kickerSize}} label above a heading, {{kickerStyle}}; the lead is {{leadSize}} secondary text below it.
 - **Icons.** One colour from `--hwio-icon`; they label, never decorate.
 - **Inputs.** Field radius, hairline border, {{control}} tall; focus ring 2 px `secondary`.
+- **Status messages.** A form's status line and its success panel: the state's disc (a check for done, a cross for failed) and the text in `base-content` on a 12 % tint of the state colour, never colour alone. The forms runtime writes only the text; the disc and its glyph are CSS.
 - **Navigation.** `HWioHeader` with mega panels on wide screens (`desktopFrom="xl"` on sites with five or more items); the current page is marked by a 2 px bar on the header's bottom edge.
 - **Bands.** `HWioStatsBand` (hairline top and bottom, vertical dividers, count-up with tabular numerals), `HWioCtaBand`, `HWioLogoStrip`.
 

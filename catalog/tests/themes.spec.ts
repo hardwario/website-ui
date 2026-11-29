@@ -59,6 +59,17 @@ for (const theme of THEMES) {
   });
 }
 
+// The form status line as a status message: the form-success fixture's static specimens (success and error at full
+// width and in an 18 rem column with www's header-menu text classes). The runtime path that sets the same state
+// classes is covered by the behaviour and axe tests.
+for (const theme of THEMES) {
+  test(`form status line under ${theme}`, async ({ page }) => {
+    await page.goto(`/${theme}/form-success/`);
+    await settle(page);
+    await expect(page.locator('[data-catalog-status]')).toHaveScreenshot(`form-status-${theme}.png`);
+  });
+}
+
 test('consent banner shows on a fresh visit and hides after accept', async ({ page }) => {
   await page.goto('/hwio/consent/');
   const banner = page.locator('[data-hwio-consent]');
