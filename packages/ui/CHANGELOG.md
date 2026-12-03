@@ -1,5 +1,18 @@
 # @hubpav/hwio-ui
 
+## 0.19.0
+
+### Minor Changes
+
+- 9a8939c: The forum is gone (owner, 2026-12-03: forum.hardwario.com is closing): `social.forum` leaves `brand.json`, the `forum` icon leaves `HWioIcon`, and `HWioFooter`'s `social` no longer takes (or filters out) a `forum` entry. No site used any of them.
+
+### Patch Changes
+
+- Updated dependencies [9a8939c]
+  - @hubpav/hwio-brand@0.19.0
+  - @hubpav/hwio-web-runtime@0.19.0
+  - @hubpav/hwio-web-worker@0.19.0
+
 ## 0.18.1
 
 ### Patch Changes
