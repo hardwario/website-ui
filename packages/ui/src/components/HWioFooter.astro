@@ -29,7 +29,7 @@ import hwioLogoReversed from '@hubpav/hwio-brand/logos/hardwario-logo-reversed.s
 interface Column { title: string; links: HWioLinkItem[] }
 interface Props {
   columns: Column[];
-  social?: { icon: 'linkedin' | 'x' | 'instagram' | 'youtube' | 'github' | 'facebook' | 'forum'; label: string; href: string }[];
+  social?: { icon: 'linkedin' | 'x' | 'instagram' | 'youtube' | 'github' | 'facebook'; label: string; href: string }[];
   branches?: { title: string; items: { name: string; country: string; mapUrl: string }[] };
   legal?: HWioLinkItem[];
   cookieSettingsLabel?: string;
@@ -48,7 +48,7 @@ const linkClass = 'inline-flex items-center gap-1 text-neutral-content/80 transi
 // as a colour-only link inside a run of text (link-in-text-block flagged the Polish footer).
 const branchLinkClass = linkClass.replace('inline-flex', 'flex w-fit');
 const iconClass = 'text-neutral-content transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
-const icons = social.filter((s) => s.icon !== 'forum');
+const icons = social;
 const hasLegal = legal.length > 0 || Boolean(cookieSettingsLabel);
 // With the brand row the link columns share the full width, one track each from 1024 px; up to three
 // columns keep four tracks so they stay as narrow as in a full footer instead of spreading out.
