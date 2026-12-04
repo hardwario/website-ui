@@ -1,5 +1,14 @@
 # @hubpav/hwio-ui
 
+## 0.19.1
+
+### Patch Changes
+
+- c242da7: `HWioLanguageSwitcher` pills (the small-screen menu): each pill's accessible name now starts with its visible code, "cs Čeština", instead of an `aria-label` "Čeština" that replaced it (WCAG 2.5.3, label in name; voice control users say what they see). The language is visually hidden text, as in the dropdown. Nothing changes visually.
+- @hubpav/hwio-brand@0.19.1
+  - @hubpav/hwio-web-runtime@0.19.1
+  - @hubpav/hwio-web-worker@0.19.1
+
 ## 0.19.0
 
 ### Minor Changes
