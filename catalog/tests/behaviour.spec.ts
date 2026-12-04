@@ -9,6 +9,24 @@ const dropdown = (page: Page) => page.locator('.catalog-stage header details[dat
 const isOpen = (page: Page) => dropdown(page).evaluate((el) => (el as HTMLDetailsElement).open);
 const trigger = (page: Page) => page.locator('.catalog-stage [data-hwio-mega-trigger="products"]');
 
+test.describe('language pills', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('each pill is named by its visible code first, then the language (WCAG 2.5.3)', async ({ page }) => {
+    await page.goto('/hwio/header/');
+    await page.locator('.catalog-stage [data-hwio-menu-toggle]').evaluate((el) => (el as HTMLElement).click());
+    const pills = page.locator('.catalog-stage [data-hwio-menu-panel] nav.join a');
+    await expect(pills.first()).toBeVisible();
+    const languages: Record<string, string> = { en: 'English', cs: 'Čeština', de: 'Deutsch', sk: 'Slovenčina', pl: 'Polski' };
+    expect(await pills.count()).toBe(Object.keys(languages).length);
+    for (const pill of await pills.all()) {
+      const code = (await pill.locator('.uppercase').textContent())!.trim();
+      await expect(pill).not.toHaveAttribute('aria-label');
+      await expect(pill).toHaveAccessibleName(`${code} ${languages[code]}`);
+    }
+  });
+});
+
 test.describe('header popups', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/hwio/header/');

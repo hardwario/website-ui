@@ -14,7 +14,9 @@ const current = items.find((i) => i.current);
 {variant === 'pills' ? (
   <nav aria-label={label} class:list={['join', className]}>
     {items.map((i) => (
-      <a href={i.href} hreflang={i.code} lang={i.code} class:list={['btn btn-sm join-item', i.current ? 'btn-primary' : 'btn-ghost']} aria-current={i.current ? 'page' : undefined} title={i.label} aria-label={i.label}><span class="uppercase">{i.code}</span></a>
+      // The accessible name starts with the visible code (WCAG 2.5.3, label in name), "cs Čeština": the language
+      // is visually hidden text after it, as in the dropdown, not an aria-label that would replace the code.
+      <a href={i.href} hreflang={i.code} lang={i.code} class:list={['btn btn-sm join-item', i.current ? 'btn-primary' : 'btn-ghost']} aria-current={i.current ? 'page' : undefined} title={i.label}><span class="uppercase">{i.code}</span>{i.label.toLowerCase() !== i.code.toLowerCase() && <span class="sr-only"> {i.label}</span>}</a>
     ))}
   </nav>
 ) : (
