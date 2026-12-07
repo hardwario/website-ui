@@ -20,14 +20,14 @@
     "@hubpav/hwio-web-runtime": "0.19.2",
     "@hubpav/hwio-web-worker": "0.19.2",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.3.5",
+    "astro": "^7.4.14",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@axe-core/playwright": "^4.11.0",
-    "@playwright/test": "^1.63.0",
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "typescript": "^6.0.3",
-    "wrangler": "^4.146.0"
+    "wrangler": "^4.171.0"
   }
 }
