@@ -71,6 +71,7 @@
   --hwio-nav-active: initial;
   --hwio-nav-hover: #009cfa;
   --hwio-note-opacity: 1;
+  --hwio-product-glow: drop-shadow(0 0 1.9cqi rgb(255 255 255 / 0.1)) drop-shadow(0 1cqi 7.2cqi rgb(255 255 255 / 0.12));
   --hwio-text-secondary: #d1d5db;
   --hwio-text-secondary-on-neutral: #d1d5db;
   /* Type preset "hwio" */

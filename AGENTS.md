@@ -41,8 +41,9 @@ shows its downstream diff in `packages/ui/src/styles/themes/*.css`.
   state. Calm and short (Brand Guidelines chapter 10): ease-out, 200 to 400 ms, nothing bounces.
 - **Inline bootstraps** (`packages/web-runtime/scripts/inline-scripts.mjs`) must stay static:
   anything per site is read from `data-hwio-*` attributes on `<html>` (see `hwioHtmlAttrs`).
-- **The Brand Guidelines are the master** (HBG.261028.01 revision 8, issued 2026-11-03, in the private
-  company/docs repo): the HARDWARIO themes carry their values (Blue `#016ad4` buttons and
+- **The Brand Guidelines are the master** (HBG.261028.01 revision 10, issued 2026-12-15, in the private
+  company/docs repo; revision 10 puts product cut-outs on white in the outer glow of the price-list thumbnails,
+  `productGlow` in brand.json): the HARDWARIO themes carry their values (Blue `#016ad4` buttons and
   links, Ink text, Red kickers, Panel/Mist/Hairline neutrals, status Green/Amber/Red, the gradient,
   the web type scale, dark mode D35). Web-only rules on top of them (responsive sizes, breakpoints,
   states, motion) are the web layer in website-admin `DESIGN-SYSTEM.md`; a web need that would

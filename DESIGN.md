@@ -232,7 +232,7 @@ Twelve columns, 1280px wide, with 24px gutters (Brand Guidelines chapter 05): th
 
 ## Elevation & Depth
 
-The system is flat. DaisyUI `depth` and `noise` are `0`; there are no shadow tokens. Structure comes from hairline borders (`base-300`) and surface shifts (`base-100` on `base-200`, Ink panels on `neutral`). A dark-surface panel uses the `neutral` pair and the inverse button; nothing floats.
+The system is flat. DaisyUI `depth` and `noise` are `0`; no card, panel or control casts a shadow. Product imagery is the one exception: a product cut-out stands on white in an outer glow, the recipe of the price-list thumbnails (`--hwio-product-glow` on `.hwio-product-glow`: Ink, a tight and a wide blur). Its lengths are relative to the frame, so the frame is a size container: `.hwio-cutout-ground` (white, the page ground in dark mode) is one. On the dark ground the glow is a weaker White. No gray ground behind a product. Structure comes from hairline borders (`base-300`) and surface shifts (`base-100` on `base-200`, Ink panels on `neutral`). A dark-surface panel uses the `neutral` pair and the inverse button; nothing floats.
 
 ## Shapes
 

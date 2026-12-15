@@ -41,7 +41,7 @@ Smaller screens step the larger roles down ({{responsiveNote}}). Headings use `t
 
 ## Elevation & Depth
 
-The system is flat. DaisyUI `depth` and `noise` are `0`; there are no shadow tokens. Structure comes from hairline borders (`base-300`) and surface shifts (`base-100` on `base-200`, Ink panels on `neutral`). A dark-surface panel uses the `neutral` pair and the inverse button; nothing floats.
+The system is flat. DaisyUI `depth` and `noise` are `0`; no card, panel or control casts a shadow.{{productGlow}} Structure comes from hairline borders (`base-300`) and surface shifts (`base-100` on `base-200`, Ink panels on `neutral`). A dark-surface panel uses the `neutral` pair and the inverse button; nothing floats.
 
 ## Shapes
 
