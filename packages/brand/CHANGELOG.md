@@ -1,5 +1,16 @@
 # @hubpav/hwio-brand
 
+## 0.20.0
+
+### Minor Changes
+
+- 702f89e: Product cut-outs stand on white in an outer glow (owner, 2026-12-15; Brand Guidelines revision 10).
+
+  - `brand.json` has the glow token `productGlow`: the recipe of the price-list thumbnails (company/docs `scripts/product-thumbnails.py` `add_glow()`), Ink in a tight blur at 22 % and a wide one at 30 % set slightly down, with its lengths in `cqi` of the frame. The HARDWARIO themes carry it as `--hwio-product-glow`. In dark mode the glow is a weaker White and the frame takes the dark ground: a white plate would be the brightest thing on a dark page. `tokens.json` and DESIGN.md carry it. ENEROOO's themes keep their tokens and carry no glow value, so `.hwio-product-glow` falls back to the light Ink recipe there, on `er3o-dark` too, where it barely shows; no ENEROOO page uses it.
+  - `.hwio-product-glow` draws it. `.hwio-cutout-ground` is the white frame now (`base-100`, the page ground in dark mode) instead of the gray Panel, and a size container (`container-type: inline-size`), so the glow scales with the frame. A frame without a ground needs Tailwind's `@container`: without a container `cqi` falls back to the viewport and the glow grows with the window. A catalog test checks that every glow has a size container.
+  - `HWioCutout` draws its product in the glow on the white frame (`ground="white"`, the default; `plain` keeps the frame transparent and unclipped, so the glow fades out on the page, and a size container too). `baseline` keeps the common bottom line without the floor ellipse, so a product no longer stands 6 % above its inset. `ground="panel"` is deprecated and draws the white frame. The product thumbnails of `HWioMegaLinks` carry the glow; the cut-outs of `HWioApplicationTile` follow `HWioCutout`.
+  - Deprecated, removed with the next minor version: `.hwio-product-shadow` and `.hwio-product-floor` keep their look for one release (their lengths are pixels and need no frame), so each site moves at its own bump.
+
 ## 0.19.2
 
 No changes in this release.
@@ -23,7 +34,7 @@ No changes in this release.
 ### Minor Changes
 
 - 657f5f1: Brand Guidelines revision 8, and the form status line as a status message.
-  
+
   - `brand.json` names guidelines revision 8 (issued 2026-11-03). No colour or token value changes: revisions 5 to 8 made the status messages and motion of revision 4 a norm (D53, D54) and changed slides and pictures only. DESIGN.md reads the revision from `brand.json` and says that status messages and motion are norm.
   - A shown form status line (`[data-hs-status]` with `hs-status-error` or `hs-status-success`) is now a compact status message, the same look as the success panel: the state's disc with a cross (failed) or a check (done), the text in Ink on a 12 % tint of the state colour, 15 px text, the smaller of the theme's field and box radius. The disc is drawn by CSS, so sites need no markup change; the runtime still writes only the text. Its text colour wins over a site's text colour utility (a lighter colour would fall below AA on the tint), while a site's size, line height and margin still apply. The hidden state is unchanged.
 
@@ -68,7 +79,7 @@ No changes in this release.
 ### Minor Changes
 
 - f8a01e1: Footer brand row (owner, 2026-11-28). `HWioFooter` takes a new optional `brand` prop (`href`, `label`, `line`, `logo`): the footer then opens with the full logo, an optional line under it and the social icons in one row. The separate icon bar and the logo column go, and the link columns share the full width. The logo defaults to the Reversed HARDWARIO logo (Red and White), the version the Brand Guidelines (HBG.261028.01, chapter 02) give for Ink; it is shown as the master file, never recoloured. `brand.logo` takes another master, such as a division's Reversed lockup. Without `brand` the footer is unchanged.
-  
+
   `@hubpav/hwio-brand` ships `logos/hardwario-logo-reversed.svg`, byte-identical to the artwork library's master (sha256 0f25e5fe…).
 
 ### Patch Changes
@@ -80,7 +91,7 @@ No changes in this release.
 ### Minor Changes
 
 - 2aa4f18: New theme `er3o-dark`, the dark pair of `er3o` for www.enerooo.cz (owner, 2026-11-24): Noc `#00171F` ground, a deeper Panel `#0A2530` for bands, Linka `#1E3A45`, text `#F4F4F4`, secondary text `#AEB8BC`, Modrá buttons with White caps, Tyrkys links, kickers and current page, Máta focus ring, lighter status colours, the footer on `#000D12`. Web-only colours are named `er3o-dark-*` (outside the ENEROOO guidelines, which have no dark mode). The er3o theme rules (gradient picture, Petrolej or Tyrkys outline button, inline links, SemiBold emphasis) now apply to both `er3o` themes. Light stays the default; dark is the visitor's choice (R11).
-  
+
   The ENEROOO themes' inline-link default (Petrolej, underlined) now applies only to links in the page's `main`, so the small-screen menu's links keep the navigation look (it had turned teal and underlined on www.enerooo.cz since 0.11.0).
 
 ## 0.11.0
@@ -88,7 +99,7 @@ No changes in this release.
 ### Minor Changes
 
 - b77331d: The `er3o` theme follows the ENEROOO brand guidelines HBG.261029.01 (owner, 2026-11-24). Only `er3o` changes; the HARDWARIO themes render as before.
-  
+
   - Palette on the guidelines' names: Limetka `#7DE314`, Máta `#01CC9B`, Tyrkys `#14A0C0`, Modrá `#296EA7`, Noc `#00171F`, Šedá `#999999`, Petrolej `#0C6678`, Grafit `#5B5B5B`, Panel `#F4F4F4`, Linka `#DDDDDD` (`er3o-<name>` keys; brand-drift checks them against company/docs `templates/enerooo-brandbook.typ`).
   - Roles: text and the footer on Noc, buttons in Modrá with White SemiBold caps (5.4:1; the gradient button was 2.0:1), links and kickers in Petrolej, secondary text in Grafit, Panel and Linka grounds, focus ring in Tyrkys. Every contrast pair passes; the five er3o exceptions are gone.
   - The gradient is the three ring colours (`--er3o-gradient`, `.er3o-gradient`) and never stands behind type. Removed: the gradient fill of `.btn-primary`, `.er3o-gradient-text`, `--er3o-gradient-from` and `--er3o-gradient-to`.
@@ -156,7 +167,7 @@ No changes in this release.
 ### Minor Changes
 
 - 7c79d04: The HARDWARIO themes follow the Brand Guidelines HBG.261028.01 revision 4 (issued 2026-10-30), which are now the master for the web.
-  
+
   - `@hubpav/hwio-brand`: `brand.json` carries the guidelines' palette under their names (Red, Blue, Navy, Sky, Gray, Ink, Panel, Mist, Hairline, Green, Amber and the dark-mode set of D35), the gradient and its figure variants (D1, D23, D33; on the dark ground the light red to Sky, D44), the web grid (12 columns, 1 280 px, 24 px gutters), breakpoints, motion timings, icon and chart rules (on white Blue, Sky, Gray with a Navy highlight, Sky marks labelled in Ink or outlined 1 px in Blue; on dark grounds Sky, Blue, the light gray with a White highlight and light red failures, D44). Themes pick a typography preset and a layout preset; `hwio` uses the guidelines' web type scale (H1 60-72 px Bold, H2 40-48 px and H3 28-32 px Semibold, kicker 13 px Bold caps, body 16 px; line heights 1.2 / 1.3 / 1.4 at least; no Medium), `er3o` keeps direction A unchanged. `hwio`: primary Blue `#016ad4` (was Navy, R1), secondary Navy, neutrals Panel `#f7f7f7` and Hairline, status Green, Amber, Red and Info in Blue, secondary text in Gray. `hwio-dark`: D35 (ground `#16161d`, Ink surfaces, White text, light gray secondary text, Sky primary and links, light red accent, light status colours). New `scripts/contrast.mjs` and a test that computes every theme's text/background pairs. DESIGN.md regenerated.
   - `@hubpav/hwio-ui`: theme files carry `--hwio-type-*`, `--hwio-weight-*`, `--hwio-gradient*`, `--hwio-chart-*`, `--hwio-motion-*`, `--hwio-icon`, `--hwio-text-secondary` and the grid variables; `styles.css`, `prose.css` and the components read them, with the previous values as fallbacks, so `er3o` renders unchanged. Kickers are caps on the HARDWARIO themes, light gray on Ink; header nav Regular, labels Bold, icons Navy (White in dark); the reveal runs 400 ms; the consent texts drop their 80 % opacity (the policy link reached only 3.7:1); DaisyUI table heads in secondary text (were 4.1:1). New classes `hwio-caption`, `hwio-figure`, `hwio-icon`, `hwio-icon-tile`, `hwio-link`, `hwio-note`, `hwio-weight-*`, `hwio-choice-title`. Sites adopt this version with their relaunch; a site's own `--hwio-container: 1280px` override narrows the guidelines' grid and should be dropped then.
 
