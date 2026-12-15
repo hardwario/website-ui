@@ -2,6 +2,8 @@
 // AGENTS.md: fixed order Homepage · Engineering · Studio · Academy · Docs since 2026-11-28 (STEM left
 // the strip, www is "Homepage" in the page's language), self omitted, academy omits Docs until the TOWER
 // docs migrate, .report pages and enerooo carry none; engineering's 2026-07-19 exemption was lifted 2026-09-06).
+// HARDWARIO Store joined the registry and the end of the strip on 2026-12-15 (owner): "Store" in the
+// page's language; www omits it, as its footer links the store in its own column with campaign tags.
 import { sites, footerSites, social, branches } from './sites-data.js';
 
 export { sites, footerSites, social, branches };
@@ -12,11 +14,13 @@ export function hwioSite(key) {
   return site;
 }
 
-/** Localised URL of a family site for a given locale (root for its default locale, /<lang>/ otherwise). */
+/** Localised URL of a family site for a given locale (root for its default locale, /<lang>/ otherwise, or
+    /<lang> for a site whose addresses end without a slash, `trailingSlash: false`). */
 export function hwioSiteUrl(key, locale) {
   const site = hwioSite(key);
   const lang = site.locales.includes(locale) ? locale : site.defaultLocale;
-  return lang === site.defaultLocale ? `${site.url}/` : `${site.url}/${lang}/`;
+  if (lang === site.defaultLocale) return `${site.url}/`;
+  return site.trailingSlash === false ? `${site.url}/${lang}` : `${site.url}/${lang}/`;
 }
 
 /** The footer strip entries a site should render, or an empty array when it carries none. */
