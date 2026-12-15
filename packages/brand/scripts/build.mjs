@@ -50,7 +50,20 @@ export function guidelineVars(b = brand, scheme = 'light') {
   vars['--hwio-motion-base'] = b.motion.base;
   vars['--hwio-motion-slow'] = b.motion.slow;
   vars['--hwio-motion-reveal'] = b.motion.slow;
+  vars['--hwio-product-glow'] = productGlow(b, scheme);
   return vars;
+}
+
+/** The outer glow of a product cut-out (`productGlow`): a tight and a wide drop shadow in the ground's contrast
+    colour, Ink on white and White, weaker, on the dark ground. Lengths are cqi of the frame. */
+export function productGlow(b = brand, scheme = 'light') {
+  const g = b.productGlow;
+  const dark = scheme === 'dark';
+  const color = dark ? g.dark.color : g.color;
+  const tight = dark ? { ...g.tight, ...g.dark.tight } : g.tight;
+  const wide = dark ? { ...g.wide, ...g.dark.wide } : g.wide;
+  const rgb = hexToRgb(b.palette[color]).join(' ');
+  return `drop-shadow(0 0 ${tight.blur} rgb(${rgb} / ${tight.opacity})) drop-shadow(0 ${wide.y} ${wide.blur} rgb(${rgb} / ${wide.opacity}))`;
 }
 
 export function resolveTheme(name, themes = brand.themes, palette = brand.palette, seen = []) {
@@ -105,6 +118,7 @@ writeFileSync(join(dist, 'tokens.json'), JSON.stringify({
   motion: strip(brand.motion),
   icons: strip(brand.icons),
   charts: strip(brand.charts),
+  productGlow: strip(brand.productGlow),
   fonts: brand.fonts,
   logos: brand.logos,
   footerSites: brand.footerSites,

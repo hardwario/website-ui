@@ -5,7 +5,7 @@
  * descriptions are small (13 px), Regular, Gray and balanced, so siblings read as equals. `columns` is
  * fixed: the panel shows only from the header's desktop breakpoint, and a column count that grows with
  * the viewport (three at 2xl) squeezed descriptions into broken lines. Products may carry a thumbnail
- * (a cut-out with the shared product shadow).
+ * (a cut-out in the shared product glow; its box is the size container the glow scales with).
  */
 import type { HWioLinkItem } from '../types';
 import HWioIcon from './HWioIcon.astro';
@@ -39,8 +39,8 @@ const linkAttrs = (item: HWioLinkItem) => (item.external ? { target: '_blank', r
       <li class="min-w-0">
         <a href={item.href} {...linkAttrs(item)} class="flex items-start gap-4 rounded-xl px-3 py-2.5 hover:bg-base-200" aria-current={item.current ? 'page' : undefined} data-track={item.track?.id} data-track-location={item.track?.location ?? trackLocation}>
           {item.image && (
-            <span class="flex h-20 w-16 shrink-0 items-center justify-center">
-              <img src={item.image} alt="" loading="lazy" decoding="async" class="hwio-product-shadow max-h-full max-w-full object-contain" />
+            <span class="@container flex h-20 w-16 shrink-0 items-center justify-center">
+              <img src={item.image} alt="" loading="lazy" decoding="async" class="hwio-product-glow max-h-full max-w-full object-contain" />
             </span>
           )}
           <span class="min-w-0 flex-1">

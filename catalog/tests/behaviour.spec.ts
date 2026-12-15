@@ -777,3 +777,27 @@ test.describe('form status line', () => {
     }
   });
 });
+
+// The product glow's lengths are cqi of its frame (brand.json productGlow): a glowing cut-out outside a size container
+// would take the viewport's width instead and grow with the window, and one whose nearest container is a whole panel
+// would glow as if it filled the panel. Every component that draws one gives it its own frame: the nearest size
+// container of each rendered glow is at most four times as wide as the glowing picture.
+test('every product glow sits inside its own size container', async ({ page }) => {
+  for (const theme of ['hwio', 'hwio-dark']) {
+    await page.goto(`/${theme}/`);
+    const glows = page.locator('.hwio-product-glow');
+    expect(await glows.count()).toBeGreaterThan(5);
+    const problems = await glows.evaluateAll((els) =>
+      els.flatMap((el) => {
+        const width = el.getBoundingClientRect().width;
+        if (width === 0) return [];
+        let p = el.parentElement;
+        while (p && !['inline-size', 'size'].includes(getComputedStyle(p).containerType)) p = p.parentElement;
+        if (!p) return [`no container: ${el.outerHTML.slice(0, 100)}`];
+        const ratio = p.getBoundingClientRect().width / width;
+        return ratio > 4 ? [`container ${ratio.toFixed(1)}x as wide: ${el.outerHTML.slice(0, 100)}`] : [];
+      }),
+    );
+    expect(problems, `${theme}: glows without their own size container`).toEqual([]);
+  }
+});

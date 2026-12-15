@@ -606,6 +606,28 @@
       "label": "white"
     }
   },
+  "productGlow": {
+    "$comment": "Product cut-outs (owner, 2026-12-15; replaces the contact shadow, the floor ellipse and the gray Panel ground of 2026-10-30): a product stands on white in an outer glow, the recipe of the price-list thumbnails (company/docs scripts/product-thumbnails.py add_glow()): Ink, a tight blur (sigma 1.2 % of the longer side) at 22 % and a wide one (sigma 4.5 %) at 30 %, set 1.2 % down. On the web the lengths are cqi of the frame, a size container (container-type: inline-size), for a product about 80 % as wide as its frame; a CSS blur is twice the sigma. Generated into --hwio-product-glow on the HARDWARIO themes. Dark mode: the frame takes the dark ground and the glow turns White, as Ink type does (D35), and weaker; a white plate would be the brightest thing on a dark page.",
+    "color": "ink",
+    "tight": {
+      "blur": "1.9cqi",
+      "opacity": 0.22
+    },
+    "wide": {
+      "y": "1cqi",
+      "blur": "7.2cqi",
+      "opacity": 0.3
+    },
+    "dark": {
+      "color": "white",
+      "tight": {
+        "opacity": 0.1
+      },
+      "wide": {
+        "opacity": 0.12
+      }
+    }
+  },
   "fonts": {
     "display": "block",
     "families": {
