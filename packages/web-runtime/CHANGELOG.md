@@ -1,5 +1,9 @@
 # @hubpav/hwio-web-runtime
 
+## 0.20.0
+
+No changes in this release.
+
 ## 0.19.2
 
 No changes in this release.
@@ -65,7 +69,7 @@ No changes in this release.
 ### Minor Changes
 
 - 2aa4f18: New theme `er3o-dark`, the dark pair of `er3o` for www.enerooo.cz (owner, 2026-11-24): Noc `#00171F` ground, a deeper Panel `#0A2530` for bands, Linka `#1E3A45`, text `#F4F4F4`, secondary text `#AEB8BC`, Modrá buttons with White caps, Tyrkys links, kickers and current page, Máta focus ring, lighter status colours, the footer on `#000D12`. Web-only colours are named `er3o-dark-*` (outside the ENEROOO guidelines, which have no dark mode). The er3o theme rules (gradient picture, Petrolej or Tyrkys outline button, inline links, SemiBold emphasis) now apply to both `er3o` themes. Light stays the default; dark is the visitor's choice (R11).
-  
+
   The ENEROOO themes' inline-link default (Petrolej, underlined) now applies only to links in the page's `main`, so the small-screen menu's links keep the navigation look (it had turned teal and underlined on www.enerooo.cz since 0.11.0).
 
 ## 0.11.0
@@ -73,7 +77,7 @@ No changes in this release.
 ### Minor Changes
 
 - b77331d: The `er3o` theme follows the ENEROOO brand guidelines HBG.261029.01 (owner, 2026-11-24). Only `er3o` changes; the HARDWARIO themes render as before.
-  
+
   - Palette on the guidelines' names: Limetka `#7DE314`, Máta `#01CC9B`, Tyrkys `#14A0C0`, Modrá `#296EA7`, Noc `#00171F`, Šedá `#999999`, Petrolej `#0C6678`, Grafit `#5B5B5B`, Panel `#F4F4F4`, Linka `#DDDDDD` (`er3o-<name>` keys; brand-drift checks them against company/docs `templates/enerooo-brandbook.typ`).
   - Roles: text and the footer on Noc, buttons in Modrá with White SemiBold caps (5.4:1; the gradient button was 2.0:1), links and kickers in Petrolej, secondary text in Grafit, Panel and Linka grounds, focus ring in Tyrkys. Every contrast pair passes; the five er3o exceptions are gone.
   - The gradient is the three ring colours (`--er3o-gradient`, `.er3o-gradient`) and never stands behind type. Removed: the gradient fill of `.btn-primary`, `.er3o-gradient-text`, `--er3o-gradient-from` and `--er3o-gradient-to`.
@@ -146,7 +150,7 @@ No changes in this release.
 ### Minor Changes
 
 - 21a664e: The relaunch's site-level fixes (owner's review of the www and Engineering mocks, 2026-10-30) move into the system, so www and Engineering can drop their overrides when they adopt this version.
-  
+
   - **Header popups close properly (accessibility).** The language dropdown (`HWioLanguageSwitcher`, now `details[data-hwio-dropdown]`) closes on a click outside, on Escape (focus back on its summary), when focus leaves it and when another popup opens; opening it closes an open mega panel. HWioHeader's mega panels and drawer join the same one-popup-at-a-time protocol (`hwio:popupopen`, new `@hubpav/hwio-web-runtime/popup`). New runtime `/dropdown`. Also fixed: on hover devices the click that followed a hover-open closed the mega panel again; it now keeps it open, the next click closes it.
   - **Quiet header utilities.** HWioHeader's theme toggle and language switcher carry `.hwio-utility`: the nav's weight (Regular), 15 px (14 px with `navDensity="tight"` from 1280 to 1535 px), 80 % ink, the nav hover colour, the toggle icon at 18 px, the chevron at half opacity. A CTA with an icon (the store) collapses to the icon alone below 2xl; its external glyph now shows only beside the full label (`HWioButton` gains `externalIcon`).
   - **Menu panels.** New `HWioMegaLinks` for `mega:<key>` slots: caps group title in Gray, an optional "all" link, labels that never wrap, descriptions 13 px Regular Gray balanced (`.hwio-menu-desc`), optional product thumbnails with the product shadow, and a fixed column count (no switch to three columns at 2xl). The drawer's second lines use `.hwio-menu-desc` too (were 12 px at 70 % opacity).
