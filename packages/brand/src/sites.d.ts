@@ -4,6 +4,8 @@ export interface HWioSite {
   url: string;
   locales: string[];
   defaultLocale: string;
+  /** false: the site's language paths end without a slash (`/cs`, not `/cs/`). */
+  trailingSlash?: boolean;
   theme: string;
   layout: 'hub' | 'landing';
   strip: { show: boolean; omit: string[] };

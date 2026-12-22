@@ -710,7 +710,8 @@
       "engineering",
       "studio",
       "academy",
-      "docs"
+      "docs",
+      "store"
     ],
     "labels": {
       "www": "Homepage",
@@ -718,7 +719,8 @@
       "engineering": "Engineering",
       "studio": "Studio",
       "academy": "Academy",
-      "stem": "STEM"
+      "stem": "STEM",
+      "store": "Store"
     },
     "localizedLabels": {
       "www": {
@@ -726,6 +728,12 @@
         "sk": "Hlavná stránka",
         "de": "Startseite",
         "pl": "Strona główna"
+      },
+      "store": {
+        "cs": "E-shop",
+        "sk": "E-shop",
+        "de": "Shop",
+        "pl": "Sklep"
       }
     }
   },
@@ -746,7 +754,9 @@
       "layout": "hub",
       "strip": {
         "show": true,
-        "omit": []
+        "omit": [
+          "store"
+        ]
       },
       "gtm": "GTM-WGV5D8TM"
     },
@@ -931,6 +941,27 @@
       "layout": "hub",
       "strip": {
         "show": false,
+        "omit": []
+      },
+      "gtm": null
+    },
+    {
+      "key": "store",
+      "label": "HARDWARIO Store",
+      "url": "https://www.hardwario.store",
+      "locales": [
+        "en",
+        "cs",
+        "de",
+        "sk",
+        "pl"
+      ],
+      "defaultLocale": "en",
+      "trailingSlash": false,
+      "theme": "hwio",
+      "layout": "hub",
+      "strip": {
+        "show": true,
         "omit": []
       },
       "gtm": null
