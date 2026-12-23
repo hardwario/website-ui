@@ -5,12 +5,10 @@
  * `ground="white"` (the default) puts it on the white frame, which is the page ground in dark mode, where
  * the glow turns a weaker White; `plain` leaves the frame transparent and unclipped on the page. Either way the frame is
  * a size container, so the glow scales with it. `baseline` aligns the product to the frame's common bottom
- * line, so a row of products lines up as one family. `backdrop` places it in front of a quiet isometric room
- * in light tones (the artwork library's backdrops, with their dark-theme drawing) when no field photograph
- * exists. `ground="panel"` is deprecated since 0.20.0 and draws the white frame (no gray ground behind a
- * product since 2026-12-15).
+ * line, so a row of products lines up as one family. `ground="panel"` is deprecated since 0.20.0 and draws the
+ * white frame (no gray ground behind a product since 2026-12-15).
  */
-import type { HWioAspect, HWioBackdrop, HWioMedia } from '../types';
+import type { HWioAspect, HWioMedia } from '../types';
 interface Props {
   image: HWioMedia;
   aspect?: HWioAspect;
@@ -19,34 +17,22 @@ interface Props {
   baseline?: boolean;
   /** Air around the product inside the frame: sm 8 %, md 10 %, lg 12 % of the frame width. */
   inset?: 'sm' | 'md' | 'lg';
-  backdrop?: HWioBackdrop;
   rounded?: 'none' | 'xl' | '2xl';
   eager?: boolean;
   class?: string;
   imgClass?: string;
 }
-const { image, aspect = '1/1', ground = 'white', baseline = false, inset = 'md', backdrop, rounded = '2xl', eager = false, class: className = '', imgClass = '' } = Astro.props;
+const { image, aspect = '1/1', ground = 'white', baseline = false, inset = 'md', rounded = '2xl', eager = false, class: className = '', imgClass = '' } = Astro.props;
 const ASPECT = { '1/1': 'aspect-square', '4/3': 'aspect-[4/3]', '3/2': 'aspect-[3/2]', '16/9': 'aspect-video', '4/5': 'aspect-[4/5]', '3/4': 'aspect-[3/4]' } as const;
 const ROUNDED = { none: 'rounded-none', xl: 'rounded-xl', '2xl': 'rounded-2xl' } as const;
 const PAD = { sm: 'p-[8%]', md: 'p-[10%]', lg: 'p-[12%]' } as const;
 // On a baseline the product keeps its inset and is aligned to the bottom, so a row shares one bottom line.
 const PAD_BASELINE = { sm: 'p-[8%] object-bottom', md: 'p-[10%] object-bottom', lg: 'p-[12%] object-bottom' } as const;
-// In front of a room the product stands a little smaller, the same on every such tile.
-const PAD_BACKDROP = 'pt-[14%] px-[18%] pb-[10%]';
-const BACKDROP_PAD_BASELINE = 'pt-[14%] px-[18%] pb-[10%] object-bottom';
-const padding = backdrop ? (baseline ? BACKDROP_PAD_BASELINE : PAD_BACKDROP) : baseline ? PAD_BASELINE[inset] : PAD[inset];
+const padding = baseline ? PAD_BASELINE[inset] : PAD[inset];
 // A frame without a ground does not clip, so the glow fades out on the page instead of ending on a straight line.
-const clip = ground !== 'plain' || backdrop ? 'overflow-hidden' : '';
+const clip = ground !== 'plain' ? 'overflow-hidden' : '';
 ---
 <div class:list={['@container relative', clip, ASPECT[aspect], ROUNDED[rounded], ground !== 'plain' && 'hwio-cutout-ground', className]}>
-  {backdrop && (backdrop.dark ? (
-    <>
-      <img src={backdrop.light} alt="" aria-hidden="true" loading={eager ? 'eager' : 'lazy'} decoding="async" class="hwio-backdrop hwio-backdrop-light" />
-      <img src={backdrop.dark} alt="" aria-hidden="true" loading="lazy" decoding="async" class="hwio-backdrop hwio-backdrop-dark" />
-    </>
-  ) : (
-    <img src={backdrop.light} alt="" aria-hidden="true" loading={eager ? 'eager' : 'lazy'} decoding="async" class="hwio-backdrop" />
-  ))}
   <img
     src={image.src}
     srcset={image.srcset}
