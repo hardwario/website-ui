@@ -1,5 +1,17 @@
 # @hubpav/hwio-ui
 
+## 0.21.0
+
+### Minor Changes
+
+- 7f388f6: `HWioCutout` and `HWioApplicationTile` lose the optional isometric `backdrop`, with the `HWioBackdrop` type and the `.hwio-backdrop*` classes: an isometric drawing stands on its own, never behind a product (owner, 2026-11-02). No site uses it; a tile without a backdrop looks as before.
+
+### Patch Changes
+
+- @hubpav/hwio-brand@0.21.0
+  - @hubpav/hwio-web-runtime@0.21.0
+  - @hubpav/hwio-web-worker@0.21.0
+
 ## 0.20.1
 
 ### Patch Changes
