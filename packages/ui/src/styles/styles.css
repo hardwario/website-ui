@@ -579,20 +579,6 @@
   [data-theme$='-dark'] .hwio-product-floor {
     display: none;
   }
-  /* A drawn isometric room behind a cut-out (HWioCutout backdrop): it fills the frame (the kit's SVG
-     carries a 1 pt margin, hidden by the slight scale); the dark-theme drawing on the dark ground. */
-  .hwio-backdrop {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scale(1.012);
-    pointer-events: none;
-  }
-  .hwio-backdrop-dark { display: none; }
-  [data-theme$='-dark'] .hwio-backdrop-light { display: none; }
-  [data-theme$='-dark'] .hwio-backdrop-dark { display: block; }
 
   /* Menu panels (HWioMegaLinks) and the small-screen menu's second lines (owner, 2026-10-30): a caps group title
      in Gray, link labels that never wrap, descriptions small (13 px), Regular, Gray and balanced. */

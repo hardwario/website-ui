@@ -18,7 +18,7 @@ const gauger = { src: '/images/gauger-right-300.webp', alt: 'GAUGER pulse counte
     </div>
     <div class="mt-14 grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
       <HWioApplicationTile href="#grain" title="Grain bin monitoring" line={`More than 1${NBSP}000 GrainLink units in North America.`} image={grainlink} references={['GrainLink']} eager track={{ id: 'application-grain', location: 'catalog' }} />
-      <HWioApplicationTile href="#meters" title="Remote meter reading" line="Heat and water meters read over wireless M-Bus." image={wmbus} cutout backdrop={{ light: '/images/iso-meter-room-backdrop.svg', dark: '/images/iso-meter-room-backdrop-dark-theme.svg' }} eager track={{ id: 'application-meters', location: 'catalog' }} />
+      <HWioApplicationTile href="#meters" title="Remote meter reading" line="Heat and water meters read over wireless M-Bus." image={wmbus} cutout eager track={{ id: 'application-meters', location: 'catalog' }} />
       <HWioApplicationTile href="#machines" title="Machine monitoring" line="Machine status, from factory lines to excavators." image={gauger} cutout eager track={{ id: 'application-machines', location: 'catalog' }} />
       <HWioApplicationTile href="#rooms" title="Technické místnosti" line="Kotelny a rozvaděče pro EKOTERM a E.ON." image={ember} cutout references={['EKOTERM', 'E.ON']} eager track={{ id: 'application-rooms', location: 'catalog' }} />
     </div>
