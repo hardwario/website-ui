@@ -13,6 +13,6 @@ const { files } = Astro.props;
 <noscript>
   <style is:inline>
     html.fonts-loading body > * { visibility: visible !important; }
-    html.fonts-loading { --hwio-font-sans: 'Inter Fallback', ui-sans-serif, system-ui, sans-serif; }
+    html.fonts-loading { --hwio-font-sans: var(--hwio-font-fallback); }
   </style>
 </noscript>

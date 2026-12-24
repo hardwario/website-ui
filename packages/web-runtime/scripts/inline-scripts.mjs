@@ -15,14 +15,11 @@ export const consentDefaults = `(function(){window.dataLayer=window.dataLayer||[
 export const consentReveal = `(function(){var s=document.currentScript,r=s&&s.previousElementSibling;if(r&&r.hasAttribute('data-hwio-consent')&&!/(?:^|; )(?:hwio|hw)_cookie_consent=/.test(document.cookie))r.hidden=false})();`;
 
 /**
- * Pre-paint theme restore. Reads <html data-hwio-consent-version data-hwio-theme-light data-hwio-theme-dark>.
- * Applies a stored explicit choice only when it was stored under the current consent version
- * (preferences consent). Legacy keys from the pre-design-system sites are honoured once.
+ * Pre-paint theme. Reads <html data-hwio-theme-light data-hwio-theme-dark data-hwio-theme-cookie-domain> and stamps
+ * data-theme: light by default (owner decision 2026-09-06), dark only when the visitor chose it. The choice is read
+ * from the hwio_theme cookie when the site declares a shared cookie domain, else from localStorage (hwio_theme; the
+ * legacy key theme is still read). Without JavaScript the site's light theme applies by itself.
  */
-// Stamps data-theme before paint: light by default (owner decision 2026-09-06), dark only when the visitor
-// chose it. The choice is read from the hwio_theme cookie when the site declares a shared cookie domain
-// (data-hwio-theme-cookie-domain), else from localStorage (hwio_theme; legacy key theme). A stamped
-// attribute is what lets non-default DaisyUI themes (hwio-forestry) apply.
 export const themeBootstrap = `(function(){var h=document.documentElement,d=h.dataset;h.classList.add('js');var t=null;try{if(d.hwioThemeCookieDomain){var m=document.cookie.match(/(?:^|; )hwio_theme=(dark|light)/);if(m)t=m[1]}if(!t)t=localStorage.getItem('hwio_theme')||localStorage.getItem('theme')}catch(e){}if(!h.getAttribute('data-theme')&&d.hwioThemeLight){h.setAttribute('data-theme',t==='dark'&&d.hwioThemeDark?d.hwioThemeDark:d.hwioThemeLight)}})();`;
 
 /**

@@ -18,13 +18,6 @@ const PER_THEME = {
     overview: 'HARDWARIO designs and manufactures the devices that bring industrial assets online. The web family follows the Brand Guidelines HBG.261028.01 {{guidelines}}, the master for every HARDWARIO surface: a page is mostly white with Ink type, Blue gives structure (buttons and links), Red marks (kickers) and highlights the one thing per page, and the gradient frames. Status messages and motion are norm in the guidelines since revision 5 (D53): a state shows its disc and the text in Ink on a 12 % tint of its colour, and motion is calm (ease-out, 200 to 400 ms, nothing bounces). Web-only rules on top of the guidelines (responsive sizes, breakpoints, states, motion details, dark-mode behaviour) are the web layer in website-admin `DESIGN-SYSTEM.md`. This file is regenerated from brand.json, so it matches the shipped tokens.',
     brandRules: '**The Brand Rule.** The Brand Guidelines HBG.261028.01 are the master: nothing on the web contradicts them. Blue `#016ad4` fills buttons and colours links, Ink `#252532` sets text (never pure black), Red `#e30427` marks kickers and the one highlight, and the gradient `linear-gradient(90deg, #e30427, #009cfa)` frames. A web need the guidelines do not cover is a web-layer rule in website-admin `DESIGN-SYSTEM.md`; one that would contradict them goes back to the guidelines as a change request.',
   },
-  'hwio-forestry': {
-    title: 'HARDWARIO (forestry.report)',
-    description: 'The HARDWARIO system with the forestry green as primary and accent; Inter, hairline borders, the 1 280 px grid.',
-    northStar: 'Devices that bring industrial assets online, in the forest',
-    overview: 'forestry.report is a HARDWARIO landing page for forestry managers. It shares every component, neutral and type rule with the family and swaps the primary and accent roles to the forestry green. The guidelines have no forestry colour and D29 retired the green Forestry Report logo, so whether the report keeps its green is an owner question (PLAN 6.3). This file documents the theme as built and is regenerated from brand.json.',
-    brandRules: '**The Brand Rule.** The HARDWARIO logo, Inter and the Brand Guidelines HBG.261028.01 are the identity. The forestry green is a theme role for this vertical (primary and accent), not a brand colour.',
-  },
   er3o: {
     title: 'ENEROOO',
     description: 'Mostly white with Noc text, Modrá pill buttons with White caps, Petrolej links and kickers, the three-colour logo gradient (Limetka, Máta, Tyrkys) as a picture only; Poppins in Regular, SemiBold and Bold; Panel cards with a 24 px radius and no shadow; a Noc footer.',

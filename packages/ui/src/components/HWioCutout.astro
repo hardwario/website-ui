@@ -5,15 +5,13 @@
  * `ground="white"` (the default) puts it on the white frame, which is the page ground in dark mode, where
  * the glow turns a weaker White; `plain` leaves the frame transparent and unclipped on the page. Either way the frame is
  * a size container, so the glow scales with it. `baseline` aligns the product to the frame's common bottom
- * line, so a row of products lines up as one family. `ground="panel"` is deprecated since 0.20.0 and draws the
- * white frame (no gray ground behind a product since 2026-12-15).
+ * line, so a row of products lines up as one family. There is no gray ground behind a product.
  */
 import type { HWioAspect, HWioMedia } from '../types';
 interface Props {
   image: HWioMedia;
   aspect?: HWioAspect;
-  /** `panel` is deprecated (0.20.0): it draws the white frame. */
-  ground?: 'white' | 'plain' | 'panel';
+  ground?: 'white' | 'plain';
   baseline?: boolean;
   /** Air around the product inside the frame: sm 8 %, md 10 %, lg 12 % of the frame width. */
   inset?: 'sm' | 'md' | 'lg';

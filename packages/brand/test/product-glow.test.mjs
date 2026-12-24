@@ -33,8 +33,6 @@ test('the HARDWARIO themes carry the glow: Ink on white, a weaker White on the d
   assert.match(dark, /^drop-shadow\(0 0 1\.9cqi rgb\(255 255 255 \/ ([\d.]+)\)\) drop-shadow\(0 1cqi 7\.2cqi rgb\(255 255 255 \/ ([\d.]+)\)\)$/);
   const [, tight, wide] = dark.match(/\/ ([\d.]+)\).*\/ ([\d.]+)\)/);
   assert.ok(Number(tight) < 0.22 && Number(wide) < 0.3, 'weaker than the light glow');
-  assert.equal(tokens.themes['hwio-forestry'].extras['--hwio-product-glow'], LIGHT);
-  assert.equal(tokens.themes['hwio-forestry-dark'].extras['--hwio-product-glow'], dark);
   // ENEROOO is outside the guidelines: no value, so the class falls back to the light recipe.
   assert.match(theme('er3o'), /--hwio-product-glow: initial;/);
 });

@@ -51,7 +51,7 @@ const LAYOUT = { grid: 'grid grid-cols-1 gap-4 md:grid-cols-2', inline: 'flex fl
   data-hs-again-label={labels.again}
 >
   <div class={LAYOUT[layout]}>
-    {fields.map((field) => <HWioFormField field={field} />)}
+    {fields.map((field) => <HWioFormField field={field} scope={form.key} />)}
     {layout === 'inline' && <button type="submit" class="btn btn-primary">{labels.submit}</button>}
   </div>
   <input type="hidden" name="hs_language" value={locale} />

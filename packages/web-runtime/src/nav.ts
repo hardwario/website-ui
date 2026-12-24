@@ -1,3 +1,4 @@
+import { hwioScrollLock } from './lock.js';
 import { hwioMount } from './mount.js';
 import { hwioAnnouncePopup, hwioOnPopup } from './popup.js';
 
@@ -32,7 +33,6 @@ export function hwioNavRuntime() {
       const panel = document.querySelector<HTMLElement>(`[data-hwio-menu-panel="${toggle.dataset.hwioMenuToggle}"]`);
       if (!panel) return;
       const header = toggle.closest('header');
-      const root = document.documentElement;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       const desktop = toggle.dataset.hwioMenuUntil ? window.matchMedia(`(min-width: ${toggle.dataset.hwioMenuUntil})`) : null;
       let inerted: HTMLElement[] = [];
@@ -42,15 +42,13 @@ export function hwioNavRuntime() {
         const text = open ? toggle.dataset.hwioLabelClose : toggle.dataset.hwioLabelOpen;
         if (text) toggle.setAttribute('aria-label', text);
       };
-      // Lock the page where it is: overflow hidden on the root, its scrollbar's width kept as padding (so
-      // the layout keeps its width), and the page outside the header inert, walking up from the header.
+      // Lock the page where it is (lock.ts), and make the page outside the header inert, walking up from the header.
       // Fixed layers and dialogs stay live: they sit above the sheet (the cookie banner and its settings,
       // a chat widget), and an inert one would show but not take a click (owner, 2026-11-03).
       const staysLive = (el: HTMLElement) => el.tagName === 'DIALOG' || getComputedStyle(el).position === 'fixed';
       const lock = (on: boolean) => {
+        hwioScrollLock(panel, on);
         if (on) {
-          root.style.setProperty('--hwio-scrollbar', `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
-          root.classList.add('hwio-scroll-lock');
           for (let node: HTMLElement | null = header; node && node.parentElement && node !== document.body; node = node.parentElement) {
             for (const sibling of Array.from(node.parentElement.children)) {
               if (sibling !== node && sibling instanceof HTMLElement && !sibling.inert && sibling.tagName !== 'SCRIPT' && !staysLive(sibling)) {
@@ -60,8 +58,6 @@ export function hwioNavRuntime() {
             }
           }
         } else {
-          root.classList.remove('hwio-scroll-lock');
-          root.style.removeProperty('--hwio-scrollbar');
           inerted.forEach((el) => { el.inert = false; });
           inerted = [];
         }

@@ -1,14 +1,14 @@
 {
-  "$comment": "Source of truth for HARDWARIO web brand values. Edit here, run `npm run build`; every generated artifact (tokens.json, vars.css, docusaurus.css, the DaisyUI theme files in @hubpav/hwio-ui, DESIGN.md) is committed or rebuilt so a change shows its full downstream diff. Colours are hex; theme roles and extras may reference palette keys. Since 2026-10-30 the HARDWARIO themes follow the Brand Guidelines HBG.261028.01 (revision 8, issued 2026-11-03; the master: nothing on the web contradicts them): chapter 03 colour roles (Blue for buttons and links, Ink text, Panel, Mist and Hairline neutrals, status Green, Amber, Red and Info in Blue) and status messages (D34), the gradient (D1, D23, D33), dark mode (D35), chapter 04 type (D8, D12, D22), chapter 05 grid and icons, chapter 06 charts (D14), chapter 10 motion. The web-only rules on top (responsive sizes, breakpoints, states, motion details) are the web layer in website-admin DESIGN-SYSTEM.md. Owner rulings still in force: R3 font-display block + gate, R4 sentence-case buttons, R7 (ENEROOO keeps Poppins on its own theme er3o, which since 2026-11-24 follows the ENEROOO brand guidelines HBG.261029.01 and so replaces R12's graphite footer and the direction A type ramp), R11 light default and remembered dark. Replaced by the guidelines on 2026-10-30: R1 (navy primary), R2's palette (now D35), R9's type ramp and sentence-case kickers.",
+  "$comment": "Source of truth for HARDWARIO web brand values. Edit here, run `npm run build`; every generated artifact (tokens.json, vars.css, docusaurus.css, the DaisyUI theme files in @hubpav/hwio-ui, DESIGN.md) is committed or rebuilt so a change shows its full downstream diff. Colours are hex; theme roles and extras may reference palette keys. Since 2026-10-30 the HARDWARIO themes follow the Brand Guidelines HBG.261028.01 (revision 10, issued 2026-12-15; the master: nothing on the web contradicts them): chapter 03 colour roles (Blue for buttons and links, Ink text, Panel, Mist and Hairline neutrals, status Green, Amber, Red and Info in Blue) and status messages (D34), the gradient (D1, D23, D33), dark mode (D35), chapter 04 type (D8, D12, D22), chapter 05 grid and icons, chapter 06 charts (D14), chapter 10 motion. The web-only rules on top (responsive sizes, breakpoints, states, motion details) are the web layer in website-admin DESIGN-SYSTEM.md. Owner rulings still in force: R3 font-display block + gate, R4 sentence-case buttons, R7 (ENEROOO keeps Poppins on its own theme er3o, which since 2026-11-24 follows the ENEROOO brand guidelines HBG.261029.01 and so replaces R12's graphite footer and the direction A type ramp), R11 light default and remembered dark. Replaced by the guidelines on 2026-10-30: R1 (navy primary), R2's palette (now D35), R9's type ramp and sentence-case kickers.",
   "guidelines": {
     "reference": "HBG.261028.01",
-    "revision": 8,
-    "issued": "2026-11-03",
-    "note": "Revision 8 (issued 2026-11-03) keeps every colour and web value of revision 4: revision 5 (2026-10-30, D53/D54) made every proposal of revision 4 a norm, among them the status messages (the state's disc and Ink text on a 12 % tint, Info in Blue, D34) and motion and video (chapter 10); revisions 6 and 7 re-render pictures and correct example values; revision 8 sets a lighter slide scale (D71, D72). Revision 4 (2026-10-30) took the owner's decisions on the web's change requests: Panel #f7f7f7 (CR-1), the web type sizes apply from 1 024 px (CR-2), chart colours on dark grounds and the gradient figure on the dark ground (D44).",
-    "source": "company/docs brand/hbg.261028.01-r8-en-hardwario-brand-guidelines.typ and the decisions brief briefs/hbn.261029.01-r8-en-hardwario-brand-guidelines-decisions.typ; values of record in templates/brandbook.typ (brand-* definitions)"
+    "revision": 10,
+    "issued": "2026-12-15",
+    "note": "Revision 10 (issued 2026-12-15) adds one rule for the web: a product cut-out stands on White in the outer glow of the price-list thumbnails (D76; productGlow below, since 0.20.0); revision 9 (2026-12-03) changed pictures only. Revision 8 (issued 2026-11-03) keeps every colour and web value of revision 4: revision 5 (2026-10-30, D53/D54) made every proposal of revision 4 a norm, among them the status messages (the state's disc and Ink text on a 12 % tint, Info in Blue, D34) and motion and video (chapter 10); revisions 6 and 7 re-render pictures and correct example values; revision 8 sets a lighter slide scale (D71, D72). Revision 4 (2026-10-30) took the owner's decisions on the web's change requests: Panel #f7f7f7 (CR-1), the web type sizes apply from 1 024 px (CR-2), chart colours on dark grounds and the gradient figure on the dark ground (D44).",
+    "source": "company/docs brand/hbg.261028.01-r10-en-hardwario-brand-guidelines.typ and the decisions brief briefs/hbn.261029.01-r10-en-hardwario-brand-guidelines-decisions.typ; values of record in templates/brandbook.typ (brand-* definitions)"
   },
   "palette": {
-    "$comment": "Guideline colours carry the guideline names, so `brand-<name>` in company/docs templates/brandbook.typ maps to the key <name> here (website-admin scripts/brand-drift.py checks them). dark-* are the dark-mode values of D35. gradient-figure-end is the gradient sampled at 75 % (D23). forestry-* are theme colours outside the guidelines. er3o-* are the ENEROOO brand guidelines' colours (HBG.261029.01; `eo-<name>` in company/docs templates/enerooo-brandbook.typ maps to the key er3o-<name> here, also checked by brand-drift.py). Panel is #f7f7f7 by the owner's decision of 2026-10-30 (change request CR-1: the Red caps kicker on Panel reaches 4.5:1), the value of record since guidelines revision 4.",
+    "$comment": "Guideline colours carry the guideline names, so `brand-<name>` in company/docs templates/brandbook.typ maps to the key <name> here (website-admin scripts/brand-drift.py checks them). dark-* are the dark-mode values of D35. gradient-figure-end is the gradient sampled at 75 % (D23). er3o-* are the ENEROOO brand guidelines' colours (HBG.261029.01; `eo-<name>` in company/docs templates/enerooo-brandbook.typ maps to the key er3o-<name> here, also checked by brand-drift.py). Panel is #f7f7f7 by the owner's decision of 2026-10-30 (change request CR-1: the Red caps kicker on Panel reaches 4.5:1), the value of record since guidelines revision 4.",
     "white": "#ffffff",
     "red": "#e30427",
     "blue": "#016ad4",
@@ -29,8 +29,6 @@
     "dark-green": "#34c47a",
     "dark-amber": "#f59e0b",
     "gradient-figure-end": "#3976c5",
-    "forestry": "#2B7036",
-    "forestry-light": "#5aa864",
     "er3o-lime": "#7DE314",
     "er3o-mint": "#01CC9B",
     "er3o-teal": "#14A0C0",
@@ -174,28 +172,6 @@
         "--hwio-nav-hover": "sky",
         "--hwio-mist": "dark-mist",
         "--hwio-icon": "white"
-      }
-    },
-    "hwio-forestry": {
-      "extends": "hwio",
-      "roles": {
-        "primary": "forestry",
-        "accent": "forestry"
-      },
-      "extras": {
-        "--hwio-nav-hover": "forestry"
-      }
-    },
-    "hwio-forestry-dark": {
-      "extends": "hwio-dark",
-      "roles": {
-        "primary": "forestry-light",
-        "accent": "forestry-light",
-        "accent-content": "dark-ground",
-        "primary-content": "dark-ground"
-      },
-      "extras": {
-        "--hwio-nav-hover": "forestry-light"
       }
     },
     "er3o": {
@@ -917,7 +893,7 @@
         "cs"
       ],
       "defaultLocale": "en",
-      "theme": "hwio-forestry",
+      "theme": "hwio",
       "layout": "landing",
       "strip": {
         "show": false,

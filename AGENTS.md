@@ -12,7 +12,7 @@ private catalog. The program plan, owner rulings and rollout phases live in the 
 | `packages/ui` | `@hubpav/hwio-ui` | Astro components `src/components/HWio*.astro`, `styles.css` (Tailwind 4 entry with the DaisyUI plugin and `@source` for the components), `prose.css`, generated `themes/*.css`, `types.ts`, `schemas.ts`, `html.ts`, `integration.mjs` (`hwioUi()`). |
 | `packages/web-runtime` | `@hubpav/hwio-web-runtime` | Framework-free browser modules (consent, forms, turnstile, attribution, theme, track, reveal, counter, nav, dropdown, popup, iso, accordion) and `inline` (static bootstrap scripts + SHA-256 hashes). Pure logic in `*-core.ts` is unit-tested with `node --test`. |
 | `packages/web-worker` | `@hubpav/hwio-web-worker` | `hwioWorker()` fetch handler and the security-header / `_headers` builder. |
-| `catalog` | private | Every component under every theme (`/<theme>/`, `/<theme>/<fixture>/`), Playwright visual regression, deployed noindex to https://ui.hardwario.com as Worker `website-ui-catalog` (Workers Builds trigger on `design-system`: root `/`, `npm ci && npm run build`, `npx wrangler deploy -c catalog/wrangler.jsonc`; the repo root is the build root because the catalog depends on the workspace packages). |
+| `catalog` | private | Every component under every theme (`/<theme>/`, `/<theme>/<fixture>/`), Playwright visual regression, deployed noindex to https://ui.hardwario.com as Worker `website-ui-catalog` (Workers Builds trigger on `main`: root `/`, `npm ci && npm run build`, `npx wrangler deploy -c catalog/wrangler.jsonc`; the repo root is the build root because the catalog depends on the workspace packages). |
 
 Generated files are committed (`packages/brand/dist` is not; it is rebuilt), so a token change
 shows its downstream diff in `packages/ui/src/styles/themes/*.css`.
@@ -49,10 +49,13 @@ shows its downstream diff in `packages/ui/src/styles/themes/*.css`.
   states, motion) are the web layer in website-admin `DESIGN-SYSTEM.md`; a web need that would
   contradict the guidelines is a change request to the owner, never a local fix. Owner rulings
   still baked in: `font-display: block` plus the pre-paint font gate (R3); sentence-case buttons
-  (R4); light default and remembered dark (R11); enerooo keeps its palette, Poppins, graphite footer
-  and the direction A type ramp on `er3o` (R7, R12). Changing any of these is a `brand.json` edit
+  (R4); light default and remembered dark (R11); ENEROOO is a brand of its own on `er3o` and `er3o-dark`
+  (R7: its palette and Poppins, since 2026-11-24 by the ENEROOO brand guidelines HBG.261029.01, footer on Noc). Changing any of these is a `brand.json` edit
   plus an owner ruling in `website-admin`. `npm test` computes every theme's contrast pairs
   (`packages/brand/scripts/contrast.mjs`); a pair below WCAG AA must be listed with its decision.
+- **Paper shows the whole page.** Whatever waits for a scroll, moves or floats over the page needs its state in
+  `@media print` as well: shown, still, or off the sheet (styles.css, "Paper and Save as PDF"; tests under `print` in
+  `catalog/tests/behaviour.spec.ts`). A dark page prints in its light theme.
 - **Theme variables, not literals, for anything the themes differ in.** Type sizes, weights and the
   secondary text colour come from `--hwio-type-*`, `--hwio-weight-*` and `--hwio-*` variables that
   each theme file sets (a theme that does not use one sets it to `initial`); components read them
@@ -65,7 +68,8 @@ shows its downstream diff in `packages/ui/src/styles/themes/*.css`.
   `[vrt-update]`; CI regenerates the screenshots in its Linux image and uploads them as the
   `vrt-baselines` artifact; download it into `catalog/tests/__screenshots__` and commit
   (`gh run download <run id> -n vrt-baselines -D catalog/tests/__screenshots__`). Never generate
-  baselines on macOS. The `VRT baselines` dispatch workflow becomes usable once it is on `main`.
+  baselines on macOS. The `VRT baselines` workflow (manual dispatch)
+  regenerates them on a branch and commits them there itself.
 - Add a component: `packages/ui/src/components/HWioName.astro` + a fixture in
   `catalog/src/fixtures/` registered in `catalog/src/fixtures/index.ts`; run `astro check` in
   the catalog and the VRT before opening a PR. Behaviour the screenshots cannot see (keyboard,
@@ -77,4 +81,6 @@ shows its downstream diff in `packages/ui/src/styles/themes/*.css`.
   regenerated theme files with it.
 - Release: `npm run changeset` (the four packages are a fixed version group), merge to `main`,
   merge the "Version Packages" PR; the release workflow publishes with npm trusted publishing.
-- Program work lands on `design-system` branches; nothing merges to `main` without the owner.
+- Every change goes through a pull request with a changeset; a green one may be merged. Merging to `main` rebuilds the
+  catalog, and merging the "Version Packages" PR publishes, so merge that one once `main` is green (its branch gets no
+  CI run of its own). A site takes a new version by its own bump, and its `main` waits for the owner's word.

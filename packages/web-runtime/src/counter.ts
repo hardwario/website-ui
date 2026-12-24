@@ -6,7 +6,8 @@ const COUNT_MS = 800;
 
 /**
  * Count-up of figures, once each, when they enter the viewport; the final value is what the server
- * rendered, so without JavaScript or under reduced motion the figure simply shows.
+ * rendered, so without JavaScript or under reduced motion the figure simply shows. Printing ends the
+ * counting: a figure nobody has scrolled to must not stand on paper with its start value.
  *
  * - `[data-hwio-count="7000" data-hwio-count-template="{n}+" data-hwio-count-group=" "]`
  *   (HWioKeyFigure): each figure counts on its own (800 ms, ease-out) from `data-hwio-count-from`
@@ -20,11 +21,20 @@ export function hwioCounterRuntime() {
   let countObserver: IntersectionObserver | null = null;
   let frame = 0;
   const frames = new Set<number>();
+  /** Figures that have not finished counting, with the server text each one ends on. */
+  const pending = new Map<HTMLElement, string>();
+  function stopCounts() {
+    frames.forEach((f) => cancelAnimationFrame(f)); frames.clear();
+    pending.forEach((text, el) => { countObserver?.unobserve(el); el.textContent = text; });
+    pending.clear();
+  }
+  window.addEventListener('beforeprint', stopCounts);
   function cleanup() {
     observer?.disconnect(); observer = null;
     countObserver?.disconnect(); countObserver = null;
     if (frame) cancelAnimationFrame(frame); frame = 0;
     frames.forEach((f) => cancelAnimationFrame(f)); frames.clear();
+    pending.clear();
   }
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -33,7 +43,6 @@ export function hwioCounterRuntime() {
     if (!els.length) return;
     els.forEach((el) => (el.dataset.hwioCountBound = 'true'));
     if (reduced() || !('IntersectionObserver' in window)) return;
-    const finals = new WeakMap<HTMLElement, string>();
     const run = (el: HTMLElement) => {
       const spec = hwioParseCount(el.dataset);
       if (!spec) return;
@@ -44,7 +53,8 @@ export function hwioCounterRuntime() {
           el.textContent = hwioFormatCount(hwioCountAt(spec, progress), spec.template, spec.group);
           frames.add(requestAnimationFrame(step));
         } else {
-          el.textContent = finals.get(el) ?? el.textContent;
+          el.textContent = pending.get(el) ?? el.textContent;
+          pending.delete(el);
         }
       };
       frames.add(requestAnimationFrame(step));
@@ -59,7 +69,7 @@ export function hwioCounterRuntime() {
     els.forEach((el) => {
       const spec = hwioParseCount(el.dataset);
       if (!spec) return;
-      finals.set(el, el.textContent ?? '');
+      pending.set(el, el.textContent ?? '');
       if (el.getBoundingClientRect().top > window.innerHeight) el.textContent = hwioFormatCount(spec.from, spec.template, spec.group);
       countObserver?.observe(el);
     });

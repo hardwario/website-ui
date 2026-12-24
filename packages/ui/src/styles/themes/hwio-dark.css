@@ -36,6 +36,7 @@
 
 [data-theme="hwio-dark"] {
   --hwio-font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
+  --hwio-font-fallback: 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
   --hwio-container: 1328px;
   --hwio-container-pad: 24px;
   --hwio-grid-columns: 12;
@@ -128,6 +129,7 @@
   --hwio-choice-title-size: var(--hwio-type-subheading-size);
   --hwio-choice-title-leading: var(--hwio-type-subheading-leading);
   --hwio-choice-title-tracking: var(--hwio-type-subheading-tracking);
+  --hwio-type-button-case: initial;
 }
 
 @media (width >= 48rem) {

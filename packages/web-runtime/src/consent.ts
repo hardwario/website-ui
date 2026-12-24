@@ -1,4 +1,6 @@
+import { hwioScrollLock } from './lock.js';
 import { hwioMount } from './mount.js';
+import { hwioAnnouncePopup } from './popup.js';
 import {
   HWIO_CONSENT_COOKIE,
   LEGACY_CONSENT_COOKIE,
@@ -46,6 +48,8 @@ const ATTRIBUTION_KEYS = ['hwio_attribution', 'hw_attribution']; // legacy-ok
  *   [data-hwio-consent-accept|reject|customize|save|close]  buttons (may appear several times)
  *   [data-hwio-consent-toggle="preferences|statistics|marketing"] checkboxes
  *   [data-hwio-cookie-settings] anywhere (footer)            reopens the dialog
+ * The dialog is modal: the page behind it does not scroll, Tab stays inside, and closing it gives the focus back to
+ * the control that opened it. Opening it closes an open menu or dropdown (popup.ts).
  */
 export function hwioConsentRuntime(): HWioConsentApi {
   let version = '';
@@ -55,6 +59,7 @@ export function hwioConsentRuntime(): HWioConsentApi {
   let resolved = false;
   let root: HTMLElement | null = null;
   let modal: HTMLElement | null = null;
+  let opener: HTMLElement | null = null;
   let toggles: HTMLInputElement[] = [];
   let controller: AbortController | null = null;
 
@@ -129,13 +134,28 @@ export function hwioConsentRuntime(): HWioConsentApi {
     });
   }
 
-  function setModal(open: boolean) {
-    if (!modal) return;
-    modal.hidden = !open;
+  /** Opens or closes the dialog. `from` is the control that opened it (a click does not focus a button in Safari). */
+  function setModal(open: boolean, { from, restoreFocus = true }: { from?: HTMLElement; restoreFocus?: boolean } = {}) {
+    if (!modal || modal.hidden === !open) return;
     if (open) {
-      const first = modal.querySelector<HTMLElement>('input:not([disabled]), button');
-      first?.focus();
+      const active = document.activeElement;
+      opener = from ?? (active instanceof HTMLElement && active !== document.body ? active : null);
+      hwioAnnouncePopup(modal);
     }
+    modal.hidden = !open;
+    hwioScrollLock(modal, open);
+    if (open) {
+      modal.querySelector<HTMLElement>('input:not([disabled]), button')?.focus({ preventScroll: true });
+      return;
+    }
+    // The opener may be gone: a choice hides the banner and its button with it.
+    if (restoreFocus && opener?.isConnected && opener.getClientRects().length) opener.focus({ preventScroll: true });
+    opener = null;
+  }
+
+  function openSettings(from?: HTMLElement) {
+    setToggles(current);
+    setModal(true, { from });
   }
 
   function render() {
@@ -164,7 +184,7 @@ export function hwioConsentRuntime(): HWioConsentApi {
     getConsent: () => current,
     allows: (category) => category === 'necessary' || !!current?.categories[category as HWioConsentCategory],
     canTrack: () => hwioHasTrackingConsent(current),
-    open: () => { setToggles(current); setModal(true); },
+    open: () => openSettings(),
     acceptAll: () => apply({ preferences: true, statistics: true, marketing: true }, 'accept_all'),
     rejectAll: () => apply({}, 'reject_all'),
   };
@@ -172,7 +192,7 @@ export function hwioConsentRuntime(): HWioConsentApi {
   function cleanup() {
     controller?.abort();
     controller = null;
-    setModal(false);
+    setModal(false, { restoreFocus: false });
     root = null;
     modal = null;
     toggles = [];
@@ -191,18 +211,18 @@ export function hwioConsentRuntime(): HWioConsentApi {
     toggles = Array.from(document.querySelectorAll<HTMLInputElement>('[data-hwio-consent-toggle]'));
     controller = new AbortController();
     const { signal } = controller;
-    const on = (selector: string, handler: () => void) =>
-      document.querySelectorAll<HTMLElement>(selector).forEach((el) => el.addEventListener('click', handler, { signal }));
+    const on = (selector: string, handler: (el: HTMLElement) => void) =>
+      document.querySelectorAll<HTMLElement>(selector).forEach((el) => el.addEventListener('click', () => handler(el), { signal }));
     on('[data-hwio-consent-accept]', api.acceptAll);
     on('[data-hwio-consent-reject]', api.rejectAll);
-    on('[data-hwio-consent-customize]', api.open);
+    on('[data-hwio-consent-customize]', openSettings);
     on('[data-hwio-consent-close]', () => setModal(false));
     on('[data-hwio-consent-save]', () => {
       const categories: Partial<Record<string, boolean>> = {};
       toggles.forEach((input) => { categories[input.dataset.hwioConsentToggle ?? ''] = input.checked; });
       apply(categories, 'granular');
     });
-    on('[data-hwio-cookie-settings], [data-cookie-settings]', api.open); // legacy-ok: footer buttons of the current sites
+    on('[data-hwio-cookie-settings], [data-cookie-settings]', openSettings); // legacy-ok: footer buttons of the current sites
     modal?.addEventListener('click', (event) => { if (event.target === modal) setModal(false); }, { signal });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') setModal(false);
@@ -211,7 +231,7 @@ export function hwioConsentRuntime(): HWioConsentApi {
       if (!focusables.length) return;
       const first = focusables[0], last = focusables[focusables.length - 1], active = document.activeElement;
       if (event.shiftKey && (active === first || !modal.contains(active))) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
+      else if (!event.shiftKey && (active === last || !modal.contains(active))) { event.preventDefault(); first.focus(); }
     }, { signal });
 
     if (!resolved) {
