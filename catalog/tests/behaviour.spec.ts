@@ -355,6 +355,54 @@ test.describe('consent banner', () => {
   });
 });
 
+// The banner on a small screen leaves the page readable, and refusing is as easy as accepting: the two buttons
+// stand side by side in boxes of the same size (until 2026-12-24 the banner covered 61 % of a phone).
+test.describe('consent banner on small screens', () => {
+  const labels = {
+    english: null,
+    // The longest labels in use; the accept button wraps onto a second line at 390 px.
+    polish: { reject: 'Odrzuć wszystkie', customize: 'Dostosuj', accept: 'Zaakceptuj wszystkie' },
+  };
+  for (const [language, texts] of Object.entries(labels)) {
+    for (const [width, height] of [[390, 664], [320, 568]]) {
+      test(`reject equals accept and the page stays readable at ${width} x ${height} (${language})`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('/hwio/consent/');
+        const banner = page.locator('[data-hwio-consent]');
+        const button = (name: string) => banner.locator(`[data-hwio-consent-${name}]`);
+        await expect(banner).toBeVisible();
+        for (const [name, text] of Object.entries(texts ?? {})) await button(name).evaluate((el, value) => { el.textContent = value; }, text);
+        const box = async (target: Locator) => (await target.boundingBox())!;
+        const [bar, reject, accept, customize] = await Promise.all([box(banner), box(button('reject')), box(button('accept')), box(button('customize'))]);
+        expect(bar.height / height).toBeLessThan(0.45);
+        expect(bar.y + bar.height).toBeCloseTo(height, 0);
+        expect(reject.y).toBeCloseTo(accept.y, 0);
+        expect(reject.width).toBeCloseTo(accept.width, 0);
+        expect(reject.height).toBeCloseTo(accept.height, 0);
+        expect(reject.height).toBeGreaterThanOrEqual(44);
+        expect(customize.height).toBeGreaterThanOrEqual(24);
+        expect(customize.y).toBeGreaterThanOrEqual(accept.y + accept.height);
+        for (const name of ['reject', 'accept', 'customize']) {
+          expect(await button(name).evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight), `${name} is cut off`).toBe(true);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      });
+    }
+  }
+
+  test('from 1024 px the title, the text and the three buttons share one row', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto('/hwio/consent/');
+    const banner = page.locator('[data-hwio-consent]');
+    await expect(banner.getByText('Cookie preferences')).toBeVisible();
+    const boxes = await banner.locator('button').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map(({ x, y }) => ({ x, y })));
+    expect(boxes).toHaveLength(3);
+    expect(new Set(boxes.map(({ y }) => y)).size).toBe(1);
+    const text = (await banner.locator('p').last().boundingBox())!;
+    expect(text.x + text.width).toBeLessThanOrEqual(boxes[0].x);
+  });
+});
+
 // Form errors: a submit without a Turnstile token says why, and every failed attempt pushes one
 // `form_error` dataLayer event with the form's generate_lead parameters, the reason and the HTTP status.
 // The Turnstile script is replaced by a stub that plays one widget state (no Cloudflare in CI), and the
