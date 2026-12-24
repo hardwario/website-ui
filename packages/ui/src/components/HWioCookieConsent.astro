@@ -6,6 +6,10 @@
  * markup; the inline `consentReveal` bootstrap right after it shows it with the first paint when no
  * choice is stored (the runtime decides everything else), so keep that script directly behind the
  * banner's root. The banner follows the page's font gate like any other content.
+ *
+ * Sizes: under 40rem it is a sheet on the bottom edge that leaves the page readable: no visible title (the
+ * region carries it as its label), reject and accept side by side in equal boxes, the settings as a quiet
+ * line below them. Up to 64rem the text stands above one row of buttons; from there they share a row.
  */
 import { consentReveal } from '@hubpav/hwio-web-runtime/inline';
 interface CategoryCopy { title: string; description: string }
@@ -24,20 +28,20 @@ interface Props {
 const { version, locale, gtmId = null, policyHref, variant = 'categories', labels } = Astro.props;
 const optional = ['preferences', 'statistics', 'marketing'] as const;
 ---
-<div data-hwio-consent data-version={version} data-gtm={gtmId ?? undefined} data-locale={locale} hidden role="region" aria-label={labels.title} class="fixed inset-x-0 bottom-0 z-[120] px-4 pb-4 sm:px-6 sm:pb-6">
-  <div class="card card-border mx-auto max-w-5xl bg-base-100 shadow-2xl">
-    <div class="card-body gap-4 md:flex-row md:items-center">
+<div data-hwio-consent data-version={version} data-gtm={gtmId ?? undefined} data-locale={locale} hidden role="region" aria-label={labels.title} class="fixed inset-x-0 bottom-0 z-[120] sm:px-6 sm:pb-6">
+  <div class="card card-border mx-auto max-w-5xl bg-base-100 shadow-2xl max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0">
+    <div class="card-body gap-4 max-lg:gap-3 max-lg:p-4 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:flex-row lg:items-center">
       <div class="min-w-0 flex-1">
-        <p class="hwio-weight-label text-base">{labels.title}</p>
-        <p class="hwio-note mt-1 text-sm leading-6">
+        <p class="hwio-weight-label text-base max-sm:hidden">{labels.title}</p>
+        <p class="hwio-note text-sm leading-6 max-lg:leading-5 sm:mt-1">
           {labels.short}
           <a href={policyHref} class="link hwio-link hwio-weight-label">{labels.policy}</a>
         </p>
       </div>
-      <div class="flex flex-col gap-2 sm:flex-row md:shrink-0">
-        <button type="button" data-hwio-consent-reject class="btn btn-outline btn-primary">{labels.rejectAll}</button>
-        {variant === 'categories' && labels.customize && <button type="button" data-hwio-consent-customize class="btn btn-outline btn-primary">{labels.customize}</button>}
-        <button type="button" data-hwio-consent-accept class="btn btn-primary">{labels.acceptAll}</button>
+      <div class="flex gap-2 max-sm:grid max-sm:grid-cols-2 max-sm:gap-y-1 lg:shrink-0">
+        <button type="button" data-hwio-consent-reject class="btn btn-outline btn-primary max-sm:h-auto! max-sm:min-h-11! max-sm:px-2! max-sm:leading-tight">{labels.rejectAll}</button>
+        {variant === 'categories' && labels.customize && <button type="button" data-hwio-consent-customize class="btn btn-outline btn-primary max-sm:order-last max-sm:col-span-2 max-sm:h-auto! max-sm:min-h-8! max-sm:border-transparent! max-sm:py-1!">{labels.customize}</button>}
+        <button type="button" data-hwio-consent-accept class="btn btn-primary max-sm:h-auto! max-sm:min-h-11! max-sm:px-2! max-sm:leading-tight">{labels.acceptAll}</button>
       </div>
     </div>
   </div>
