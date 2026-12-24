@@ -10,7 +10,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test:vrt": "playwright test tests/themes.spec.ts",
-    "test:vrt:update": "playwright test tests/themes.spec.ts --update-snapshots",
+    "test:vrt:update": "playwright test tests/themes.spec.ts --update-snapshots=all",
     "test:a11y": "playwright test tests/a11y.spec.ts --project desktop",
     "test:behaviour": "playwright test tests/behaviour.spec.ts tests/fonts.spec.ts --project desktop"
   },
@@ -20,14 +20,14 @@
     "@hubpav/hwio-web-runtime": "0.21.0",
     "@hubpav/hwio-web-worker": "0.21.0",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.14",
+    "astro": "^7.5.3",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "typescript": "^6.0.3",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.177.0"
   }
 }
