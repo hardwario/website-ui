@@ -39,21 +39,33 @@ function typeDecls(preset) {
   return { base, steps };
 }
 
+// The same for the type and grid values: a preset that leaves one out sets it to `initial`.
+const nameOf = (decl) => decl.slice(0, decl.indexOf(':'));
+const allType = [...new Set(Object.values(tokens.typography.presets).flatMap((p) => typeDecls(p).base.map(nameOf)))].sort();
+const GRID = ['columns', 'width', 'gutter'];
+
 for (const t of Object.values(tokens.themes)) {
   const font = tokens.fonts.families[t.font];
   const layout = t.layout;
   const roles = Object.entries(t.roles).map(([k, v]) => `  --color-${k}: ${v};`).join('\n');
   const shape = Object.entries(t.shape).map(([k, v]) => `  --${k}: ${v};`).join('\n');
-  const scoped = t.default ? `:root, [data-theme="${t.name}"]` : `[data-theme="${t.name}"]`;
+  // A site imports exactly one light theme, so every light theme is also its page's default: without JavaScript nothing
+  // stamps data-theme, and the page must still be themed (er3o was not, until 2026-12-24). :where() keeps the root's
+  // share at no specificity, so a stamped data-theme always wins, also in the catalog, which imports two light themes.
+  const isDefault = t.scheme === 'light';
+  const scoped = isDefault ? `:where(:root), [data-theme="${t.name}"]` : `[data-theme="${t.name}"]`;
+  // What stands in for the brand face when it cannot load: the stack without its first family.
+  const fallback = font.stack.replace(/^[^,]+,\s*/, '');
   const extras = allExtras.map((k) => `  ${k}: ${t.extras[k] ?? 'initial'};`).join('\n');
   const type = typeDecls(tokens.typography.presets[t.typographyKey]);
-  const grid = layout.columns ? `  --hwio-grid-columns: ${layout.columns};\n  --hwio-grid-width: ${layout.width};\n  --hwio-grid-gutter: ${layout.gutter};\n` : '';
+  const grid = GRID.map((k) => `  --hwio-grid-${k}: ${layout.columns ? layout[k] : 'initial'};\n`).join('');
+  const unset = allType.filter((name) => !type.base.some((d) => nameOf(d) === name)).map((name) => `${name}: initial;`);
   const media = BP_ORDER.filter((bp) => type.steps[bp].length)
     .map((bp) => `@media (width >= ${tokens.breakpoints[bp]}) {\n  ${scoped} {\n${type.steps[bp].map((d) => `    ${d}`).join('\n')}\n  }\n}\n`).join('');
   let css = `/* Generated from brand.json by @hubpav/hwio-ui (scripts/build-themes.mjs). Theme "${t.name}". */
 @plugin "daisyui/theme" {
   name: "${t.name}";
-  default: ${t.default};
+  default: ${isDefault};
   prefersdark: ${t.prefersdark};
   color-scheme: ${t.scheme};
 ${roles}
@@ -62,10 +74,11 @@ ${shape}
 
 ${scoped} {
   --hwio-font-sans: ${font.stack};
+  --hwio-font-fallback: ${fallback};
   --hwio-container: ${layout.container};
   --hwio-container-pad: ${layout.pad};
 ${grid}${extras ? extras + '\n' : ''}  /* Type preset "${t.typographyKey}" */
-${type.base.map((d) => `  ${d}`).join('\n')}
+${[...type.base, ...unset].map((d) => `  ${d}`).join('\n')}
 }
 ${media ? '\n' + media : ''}`;
   if (t.prefersdark) {
@@ -73,6 +86,7 @@ ${media ? '\n' + media : ''}`;
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --hwio-font-sans: ${font.stack};
+    --hwio-font-fallback: ${fallback};
 ${extras ? extras + '\n' : ''}  }
 }
 `;

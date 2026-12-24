@@ -24,11 +24,11 @@ Sites are read on the desk of a system integrator, a plant or facility manager, 
 
 ## Capabilities and Constraints
 
-- Identity: the Brand Guidelines HBG.261028.01 revision 8 (issued 2026-11-03) are the master: the HARDWARIO logo, Blue `#016ad4` for buttons and links, Ink `#252532` text, Red `#e30427` for kickers and the one highlight, the Red-to-Sky gradient as the signature, Inter in Regular, Semibold (web H2 and H3) and Bold, the 12-column 1 280 px grid. Web-only rules on top of them are the web layer in `website-admin/DESIGN-SYSTEM.md`; a token or component look changes only with the guidelines or an owner ruling recorded there.
+- Identity: the Brand Guidelines HBG.261028.01 revision 10 (issued 2026-12-15) are the master: the HARDWARIO logo, Blue `#016ad4` for buttons and links, Ink `#252532` text, Red `#e30427` for kickers and the one highlight, the Red-to-Sky gradient as the signature, Inter in Regular, Semibold (web H2 and H3) and Bold, the 12-column 1 280 px grid. Web-only rules on top of them are the web layer in `website-admin/DESIGN-SYSTEM.md`; a token or component look changes only with the guidelines or an owner ruling recorded there.
 - Binding rules: `font-display: block` with the pre-paint font gate (R3); sentence-case buttons (R4); secondary text in Gray (the light gray in dark mode), red never for small body text (R5); light is the default theme, dark by choice with `hwio_theme` memory (R11); WCAG AA contrast; the dash rule and brand naming in copy; analytics only on the four sites that have it.
 - Copy belongs to the sites and is bound by `PRODUCT-CLAIMS.md`, `ENGINEERING-CLAIMS.md`, `BRAND-VOICE.md` and `GLOSSARY.md`; press releases are content-immutable; every EN change lands in all locales in the same commit.
 - Naming: `hwio` / `HWio` prefixes on shared names, `er3o` for ENEROOO; no `hw-`; no inline styles or template-literal class names (`policy-lint`).
-- ENEROOO (`er3o` theme) is a separate brand on the same components: palette and Poppins preserved (R7), footer graphite (R12); its changes need the owner's screenshot sign-off.
+- ENEROOO (`er3o` theme) is a separate brand on the same components: palette and Poppins (R7) by the ENEROOO brand guidelines HBG.261029.01, footer on Noc; its changes need the owner's screenshot sign-off.
 
 ## Brand Commitments
 
@@ -47,4 +47,4 @@ Live sites at www.hardwario.com, hardwario.engineering, hardwario.studio, hardwa
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA contrast on every theme including dark; keyboard-complete header and forms; visible focus ring; reduced-motion respected; five languages with long CS/DE/PL strings tested in every component; touch targets 44 px or larger.
+WCAG 2.2 AA contrast on every theme including dark; keyboard-complete header, forms and cookie settings; visible focus ring; reduced-motion respected; five languages with long CS/DE/PL strings tested in every component; touch targets 44 px or larger.

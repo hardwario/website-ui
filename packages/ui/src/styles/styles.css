@@ -2,10 +2,10 @@
  * @hubpav/hwio-ui entry stylesheet. A site's global.css does:
  *   @import "tailwindcss";
  *   @import "@hubpav/hwio-ui/styles.css";
- *   @import "@hubpav/hwio-ui/themes/hwio.css";        exactly one light theme (default: true)
- *   @import "@hubpav/hwio-ui/themes/hwio-dark.css";   optional: at most one dark theme (prefersdark)
+ *   @import "@hubpav/hwio-ui/themes/hwio.css";        exactly one light theme: the page's default, also without JavaScript
+ *   @import "@hubpav/hwio-ui/themes/hwio-dark.css";   optional: its dark pair, by the visitor's choice
  *   @import "@hubpav/hwio-brand/fonts/inter.css";
- *   :root { --hwio-container: 1640px; }               landing preset only (hub sites keep 1275px)
+ * The theme sets the container's width (the 1 280 px grid plus its side air); a site does not override it.
  */
 @plugin "daisyui" {
   themes: false;
@@ -93,14 +93,17 @@
     outline: 2px solid var(--color-secondary);
     outline-offset: 2px;
   }
-  /* Font gate (owner ruling R3): text stays invisible until the face decodes; a bounded
-     failure pins the metric-matched fallback so nothing repaints later. */
+  /* Font gate (owner ruling R3): text stays invisible until the face decodes; a bounded failure pins the
+     metric-matched fallback so nothing repaints later (html.fonts-failed, below, outside the layers). */
   html.fonts-loading body > :not([data-hwio-font-exempt]) {
     visibility: hidden;
   }
-  html.fonts-failed {
-    --hwio-font-sans: 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
-  }
+}
+/* The font did not arrive in time: the page keeps the theme's own fallback. Unlayered, because the theme files set
+   --hwio-font-sans unlayered on the root and on every element that carries a theme. */
+html.fonts-failed,
+html.fonts-failed [data-theme] {
+  --hwio-font-sans: var(--hwio-font-fallback);
 }
 
 @layer components {
@@ -121,7 +124,6 @@
     .hwio-section { padding-block: calc(var(--spacing) * 28); }
     .hwio-section-compact { padding-block: calc(var(--spacing) * 12); }
   }
-  /* Kicker: the sentence-case red label above a heading (replaces www's uppercase eyebrows). */
   /* Current page in the header nav: coloured label plus a 2px bar on the header's bottom edge
      (the nav stretches to the bar's full height, so the li reaches the border). Themes set
      --hwio-nav-active; the primary colour is the default. */
@@ -226,7 +228,6 @@
     }
   }
   .hwio-hairline { border-color: var(--color-base-300); }
-  /* Inverse button for ink/neutral panels (navy on ink has no contrast). */
   /* Button for neutral (dark) surfaces: reads from the neutral pair so it stays light in both themes. */
   .hwio-btn-inverse {
     background-color: var(--color-neutral-content);
@@ -558,27 +559,6 @@
     background-color: var(--color-base-100);
     container-type: inline-size;
   }
-  /* Deprecated since 0.20.0, removed with the next minor version: the contact shadow and the floor ellipse
-     of 2026-10-30 keep their look for one release so sites can move at their own bump. Their lengths are
-     pixels and need no frame; use .hwio-product-glow in a .hwio-cutout-ground frame instead. */
-  .hwio-product-shadow {
-    filter: drop-shadow(0 2px 2px rgb(37 37 50 / 0.16)) drop-shadow(0 12px 16px rgb(37 37 50 / 0.12));
-  }
-  [data-theme$='-dark'] .hwio-product-shadow {
-    filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.35));
-  }
-  .hwio-product-floor {
-    position: absolute;
-    left: 20%;
-    right: 20%;
-    height: 7%;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(37 37 50 / 0.18), rgb(37 37 50 / 0));
-    pointer-events: none;
-  }
-  [data-theme$='-dark'] .hwio-product-floor {
-    display: none;
-  }
 
   /* Menu panels (HWioMegaLinks) and the small-screen menu's second lines (owner, 2026-10-30): a caps group title
      in Gray, link labels that never wrap, descriptions small (13 px), Regular, Gray and balanced. */
@@ -620,6 +600,29 @@
     .fonts-ready .hwio-enter-media { animation: none; }
     .hwio-arrow,
     :is(a, button):is(:hover, :focus-visible) .hwio-arrow { transition: none; transform: none; }
+  }
+
+  /* Paper and "Save as PDF": the whole page is on the sheet at once. Content waiting for its reveal shows (the
+     visitor may never have scrolled to it), entrances and the logo row stand still with every logo in view, the
+     gradient words print as plain text (a browser leaves backgrounds out by default, and with them the letters),
+     a photograph under White type keeps its scrim, and the cookie banner and its settings, fixed layers a browser repeats on every sheet, stay off. The theme
+     runtime prints a dark page in the light theme, and the counter runtime prints final figures. */
+  @media print {
+    *,
+    ::before,
+    ::after { transition: none !important; }
+    [data-hwio-reveal] { opacity: 1 !important; transform: none !important; }
+    .fonts-ready .hwio-enter > *,
+    .fonts-ready .hwio-enter-media { animation: none !important; }
+    .hwio-marquee-track { flex-wrap: wrap; width: auto; animation: none !important; transform: none !important; }
+    .hwio-marquee-track > * { flex-flow: row wrap; flex-shrink: 1 !important; justify-content: center; row-gap: 1.5rem; }
+    .hwio-marquee-track > [aria-hidden='true'],
+    [data-hwio-consent],
+    [data-hwio-consent-modal] { display: none !important; }
+    .hwio-key-figure,
+    .hwio-grad { background-image: none !important; -webkit-text-fill-color: currentColor !important; }
+    /* Where backgrounds are left out, a browser draws a scrim as a solid white box over its photograph. */
+    :has(> .hwio-scrim) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 }
 
@@ -808,6 +811,15 @@ html.hwio-scroll-lock body {
 .fieldset-legend {
   font-size: 0.9375rem;
   font-weight: var(--hwio-weight-label, 700);
+}
+/* HWioFormField's label is a <label>, not a <legend>: a legend stands outside the fieldset's grid, a label is a grid
+   item, so the box drops the grid's gap and top padding to keep the field where it was. */
+.hwio-field {
+  row-gap: 0;
+  padding-block-start: 0;
+}
+.hwio-field > .fieldset-legend {
+  margin-block-end: 0;
 }
 .input,
 .select,

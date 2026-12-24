@@ -42,7 +42,8 @@ export function hwioApplyTheme(choice: HWioThemeChoice): void {
 
 /**
  * Binds [data-hwio-theme-toggle] buttons (two-state light/dark) and keeps the runtime-only
- * data-theme across ClientRouter swaps (Astro restores root attributes from server HTML).
+ * data-theme across ClientRouter swaps (Astro restores root attributes from server HTML). A page is
+ * printed in its light theme, never in the dark one, and gets the visitor's theme back afterwards.
  */
 export function hwioThemeRuntime() {
   let controller: AbortController | null = null;
@@ -51,6 +52,17 @@ export function hwioThemeRuntime() {
   document.addEventListener('astro:after-swap', () => {
     document.documentElement.classList.add('js');
     if (themeBeforeSwap) document.documentElement.setAttribute('data-theme', themeBeforeSwap);
+  });
+  let themeBeforePrint: string | null = null;
+  window.addEventListener('beforeprint', () => {
+    const html = document.documentElement;
+    if (hwioResolvedScheme() !== 'dark' || !html.hasAttribute('data-theme')) return;
+    themeBeforePrint = html.getAttribute('data-theme');
+    html.setAttribute('data-theme', themeNames().light);
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) document.documentElement.setAttribute('data-theme', themeBeforePrint);
+    themeBeforePrint = null;
   });
   function syncPressed() {
     const dark = hwioResolvedScheme() === 'dark';

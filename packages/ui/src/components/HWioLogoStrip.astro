@@ -12,8 +12,8 @@ const SIZE = { xs: 'h-6', sm: 'h-7', md: 'h-7', lg: 'h-10', xl: 'h-12' } as cons
 <section id={id} class:list={['overflow-hidden border-y border-base-300 py-10', TONE[tone], className]}>
   {label && <div class="container"><p class="hwio-weight-label mb-8 text-center text-sm opacity-70">{label}</p></div>}
   <div class="relative">
-    {marquee && <div class:list={['pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r to-transparent md:w-32', FADE[tone]]}></div>}
-    {marquee && <div class:list={['pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l to-transparent md:w-32', FADE[tone]]}></div>}
+    {marquee && <div class:list={['pointer-events-none absolute inset-y-0 left-0 z-10 w-16 print:hidden bg-gradient-to-r to-transparent md:w-32', FADE[tone]]}></div>}
+    {marquee && <div class:list={['pointer-events-none absolute inset-y-0 right-0 z-10 w-16 print:hidden bg-gradient-to-l to-transparent md:w-32', FADE[tone]]}></div>}
     <div class:list={[marquee ? 'hwio-marquee-track flex' : 'container flex flex-wrap items-center justify-center gap-x-12 gap-y-6']} role="group" aria-label={label}>
       {groups.map((g) => (
         <div class="flex shrink-0 items-center" aria-hidden={g > 0 ? 'true' : undefined}>

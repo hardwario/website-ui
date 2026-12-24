@@ -654,7 +654,7 @@ test.describe('form status line', () => {
   const ENDPOINT = 'https://submit.hardwario.com/api/submit';
   const ERROR = 'Something went wrong. Please try again or write to ask@hardwario.com.';
   const SUCCESS = 'Thank you. You are subscribed.';
-  const THEMES = ['hwio', 'hwio-dark', 'hwio-forestry', 'hwio-forestry-dark', 'er3o', 'er3o-dark'];
+  const THEMES = ['hwio', 'hwio-dark', 'er3o', 'er3o-dark'];
   const contact = (page: Page) => page.locator('form[data-hs-form="contact"]');
   const newsletter = (page: Page) => page.locator('form[data-hs-form="newsletter"]');
   interface Look { display: string; color: string; ink: string; background: string; tint: string; disc: string; discColor: string; glyph: string; glyphColor: string; mask: string; discSize: string; before: string; after: string }
@@ -800,4 +800,180 @@ test('every product glow sits inside its own size container', async ({ page }) =
     );
     expect(problems, `${theme}: glows without their own size container`).toEqual([]);
   }
+});
+
+// Cookie settings: a modal dialog. The page behind it stands still, the focus stays inside and goes back to the
+// control that opened it (until 2026-12-24 it fell to the start of the page), and Escape on a page whose dialog is
+// closed leaves the focus alone.
+test.describe('cookie settings', () => {
+  const dialog = (page: Page) => page.locator('[data-hwio-consent-modal]');
+  const customize = (page: Page) => page.locator('[data-hwio-consent-customize]');
+  const locked = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden');
+
+  test('closing gives the focus back to the button that opened it', async ({ page }) => {
+    await page.goto('/hwio/consent/');
+    for (const close of [() => page.keyboard.press('Escape'), () => page.locator('[data-hwio-consent-close]').click()]) {
+      await customize(page).click();
+      await expect(dialog(page)).toBeVisible();
+      expect(await dialog(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
+      await close();
+      await expect(dialog(page)).toBeHidden();
+      await expect(customize(page)).toBeFocused();
+    }
+  });
+
+  test('the page behind stands still while the dialog is open', async ({ page }) => {
+    await page.goto('/hwio/consent/');
+    const width = await page.evaluate(() => document.body.getBoundingClientRect().width);
+    await customize(page).click();
+    expect(await locked(page)).toBe(true);
+    expect(await page.evaluate(() => document.body.getBoundingClientRect().width)).toBe(width);
+    await page.keyboard.press('Escape');
+    expect(await locked(page)).toBe(false);
+  });
+
+  test('Tab brings a focus that left the dialog back into it, and a choice frees the page', async ({ page }) => {
+    await page.goto('/hwio/consent/');
+    await customize(page).click();
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await page.keyboard.press('Tab');
+    expect(await dialog(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await dialog(page).locator('[data-hwio-consent-save]').click();
+    await expect(dialog(page)).toBeHidden();
+    await expect(page.locator('[data-hwio-consent]')).toBeHidden();
+    expect(await locked(page)).toBe(false);
+  });
+
+  test('Escape without an open dialog leaves the focus where it is', async ({ page }) => {
+    await page.goto('/hwio/consent/');
+    const accept = page.locator('[data-hwio-consent] [data-hwio-consent-accept]');
+    await accept.focus();
+    await page.keyboard.press('Escape');
+    await expect(accept).toBeFocused();
+  });
+});
+
+// Form fields: every visible control has a <label> of its own, so a click on the words puts the cursor in the field.
+test.describe('form labels', () => {
+  for (const theme of ['hwio', 'er3o']) {
+    test(`a click on a label focuses its own field (${theme})`, async ({ page }) => {
+      // Two forms on one page, both with an e-mail field.
+      await page.goto(`/${theme}/form-success/`);
+      const fields = page.locator('form[data-hs-form] .hwio-field');
+      expect(await fields.count()).toBeGreaterThanOrEqual(4);
+      for (const field of await fields.all()) {
+        await field.locator('label').click();
+        await expect(field.locator('input, select, textarea')).toBeFocused();
+      }
+      const ids = await page.locator('form[data-hs-form] [id]').evaluateAll((els) => els.map((el) => el.id));
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+  }
+});
+
+// Paper and "Save as PDF" show the whole page: nothing waits for a scroll, and no fixed layer repeats on every sheet.
+test.describe('print', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  // What the browser does around printing, in its order.
+  async function print(page: Page) {
+    await page.evaluate(() => { window.dispatchEvent(new Event('beforeprint')); });
+    await page.emulateMedia({ media: 'print' });
+  }
+  async function done(page: Page) {
+    await page.emulateMedia({ media: 'screen' });
+    await page.evaluate(() => { window.dispatchEvent(new Event('afterprint')); });
+  }
+
+  test('content that nobody has scrolled to is on the sheet', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 300 });
+    await page.goto('/hwio/motion/');
+    await expect(page.locator('html')).toHaveClass(/hwio-reveal-on/);
+    const waiting = page.locator('[data-hwio-reveal]:not([data-hwio-revealed])');
+    expect(await waiting.count()).toBeGreaterThan(0);
+    await expect(waiting.last()).toHaveCSS('opacity', '0');
+    await print(page);
+    for (const el of await page.locator('[data-hwio-reveal]').all()) {
+      expect(await el.evaluate((node) => [getComputedStyle(node).opacity, getComputedStyle(node).transform])).toEqual(['1', 'none']);
+    }
+    const hidden = await page.locator('.hwio-iso-frame').evaluateAll((frames) => frames.flatMap((f) => Array.from(f.querySelectorAll('.iso-object, .iso-pad, g.iso-radio'))).filter((el) => getComputedStyle(el).opacity !== '1').length);
+    expect(hidden).toBe(0);
+    await done(page);
+    await expect(waiting.last()).toHaveCSS('opacity', '0');
+  });
+
+  test('the cookie banner and its settings stay off the paper', async ({ page }) => {
+    await page.goto('/hwio/consent/');
+    await expect(page.locator('[data-hwio-consent]')).toBeVisible();
+    await print(page);
+    await expect(page.locator('[data-hwio-consent]')).toBeHidden();
+    await done(page);
+    await page.locator('[data-hwio-consent-customize]').click();
+    await print(page);
+    await expect(page.locator('[data-hwio-consent-modal]')).toBeHidden();
+  });
+
+  test('gradient words and figures print as text, figures with their final value', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 200 });
+    await page.goto('/hwio/figures/');
+    const figure = page.locator('.hwio-key-figure');
+    const other = page.locator('[data-hwio-count]').nth(1);
+    await expect(other).toHaveAttribute('data-hwio-count-bound', 'true');
+    await print(page);
+    await expect(figure).toHaveText('7\u00a0000+');
+    await expect(other).toHaveText('30+');
+    expect(await figure.evaluate((el) => { const cs = getComputedStyle(el); return [cs.backgroundImage, cs.webkitTextFillColor === cs.color]; })).toEqual(['none', true]);
+  });
+
+  test('every logo of the moving row stands on the sheet once', async ({ page }) => {
+    await page.goto('/hwio/logos/');
+    await print(page);
+    const track = page.locator('.hwio-marquee-track').first();
+    await expect(track.locator('> [aria-hidden="true"]').first()).toBeHidden();
+    const inside = await track.evaluate((el) => Array.from(el.querySelectorAll('img')).filter((img) => img.getClientRects().length).every((img) => { const r = img.getBoundingClientRect(); return r.left >= 0 && r.right <= document.documentElement.clientWidth; }));
+    expect(inside).toBe(true);
+  });
+
+  test('a photograph under White type keeps its scrim', async ({ page }) => {
+    await page.goto('/hwio/stories/');
+    await print(page);
+    const card = page.locator(':has(> .hwio-scrim)').first();
+    expect(await card.evaluate((el) => [getComputedStyle(el).printColorAdjust, getComputedStyle(el.querySelector('h3, p')!).printColorAdjust])).toEqual(['exact', 'exact']);
+  });
+
+  test('a dark page prints in the light theme and is dark again afterwards', async ({ page }) => {
+    await page.goto('/hwio/header/');
+    const html = page.locator('html');
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'hwio-dark'; });
+    await print(page);
+    await expect(html).toHaveAttribute('data-theme', 'hwio');
+    await done(page);
+    await expect(html).toHaveAttribute('data-theme', 'hwio-dark');
+    expect(await page.evaluate(() => localStorage.getItem('hwio_theme'))).toBeNull();
+  });
+});
+
+// A face that cannot load: the page and every themed part of it keep their own theme's fallback.
+test('without its fonts each theme shows its own fallback face', async ({ page }) => {
+  await page.route('**/*.woff2', (route) => route.abort());
+  await page.goto('/er3o/hero/');
+  await expect(page.locator('html')).toHaveClass(/fonts-failed/);
+  const stack = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily.replace(/"/g, ''));
+  expect(await stack('body')).toMatch(/^Inter Fallback, /);
+  expect(await stack('.catalog-stage[data-theme="er3o"]')).toMatch(/^Poppins Fallback, /);
+});
+
+// Without JavaScript nothing stamps data-theme. The page still has its light theme, whichever one the site imports
+// (the catalog's last light import is er3o; www.enerooo.com showed unthemed buttons until 2026-12-24).
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('a page without data-theme has the theme of its light import', async ({ page }) => {
+    await page.route('**/er3o/primitives/', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replace(/ data-theme="[^"]*"/g, '') });
+    });
+    await page.goto('/er3o/primitives/');
+    await expect(page.locator('[data-theme]')).toHaveCount(0);
+    await expect(page.locator('.catalog-stage .btn-primary').first()).toHaveCSS('background-color', 'rgb(41, 110, 167)');
+    await expect(page.locator('body')).toHaveCSS('color', 'rgb(0, 23, 31)');
+  });
 });

@@ -99,7 +99,7 @@ test('rhythm tokens match the section padding in styles.css (Tailwind --spacing 
 
 test('generated DESIGN.md files exist for every light theme and the root copy equals the default theme', () => {
   const dist = join(here, '../dist/design');
-  for (const name of ['hwio', 'hwio-forestry', 'er3o']) assert.ok(existsSync(join(dist, `${name}.md`)), `${name}.md missing`);
+  for (const name of ['hwio', 'er3o']) assert.ok(existsSync(join(dist, `${name}.md`)), `${name}.md missing`);
   const hwio = readFileSync(join(dist, 'hwio.md'), 'utf8');
   assert.match(hwio, /^---\nname: "HARDWARIO"/);
   for (const h of ['## Overview', '## Colors', '## Typography', '## Layout', '## Elevation & Depth', '## Shapes', '## Components', "## Do's and Don'ts"]) assert.ok(hwio.includes(`\n${h}\n`), `${h} missing`);
@@ -108,6 +108,4 @@ test('generated DESIGN.md files exist for every light theme and the root copy eq
   assert.match(hwio, /The Gradient Rule/);
   assert.match(hwio, /The Brand Rule/);
   assert.equal(readFileSync(join(here, '../../../DESIGN.md'), 'utf8'), hwio);
-  const forestry = readFileSync(join(dist, 'hwio-forestry.md'), 'utf8');
-  assert.match(forestry, /primary: "#2B7036"/);
 });

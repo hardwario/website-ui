@@ -80,7 +80,8 @@ const markup = svg
   .hwio-iso-anim.hwio-iso-play g.iso-radio { opacity: 1; transition: opacity 300ms ease-out; }
   .hwio-iso-anim.hwio-iso-play .iso-trace:not(.iso-radio) { stroke-dashoffset: 0px; transition: stroke-dashoffset 700ms ease-out; }
   .hwio-iso-anim.hwio-iso-play .iso-pad { opacity: 1; transition: opacity 200ms ease-out; }
-  @media (prefers-reduced-motion: reduce) {
+  /* Under reduced motion and on paper the scene shows complete, whatever has been in view. */
+  @media print, (prefers-reduced-motion: reduce) {
     .hwio-iso-anim .iso-object,
     .hwio-iso-anim g.iso-radio,
     .hwio-iso-anim .iso-pad { opacity: 1; transform: none; transition: none; }

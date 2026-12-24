@@ -34,8 +34,9 @@
   --noise: 0;
 }
 
-:root, [data-theme="hwio"] {
+:where(:root), [data-theme="hwio"] {
   --hwio-font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
+  --hwio-font-fallback: 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
   --hwio-container: 1328px;
   --hwio-container-pad: 24px;
   --hwio-grid-columns: 12;
@@ -128,15 +129,16 @@
   --hwio-choice-title-size: var(--hwio-type-subheading-size);
   --hwio-choice-title-leading: var(--hwio-type-subheading-leading);
   --hwio-choice-title-tracking: var(--hwio-type-subheading-tracking);
+  --hwio-type-button-case: initial;
 }
 
 @media (width >= 48rem) {
-  :root, [data-theme="hwio"] {
+  :where(:root), [data-theme="hwio"] {
     --hwio-type-display-size: 3rem;
   }
 }
 @media (width >= 64rem) {
-  :root, [data-theme="hwio"] {
+  :where(:root), [data-theme="hwio"] {
     --hwio-type-display-size: 3.75rem;
     --hwio-type-heading-size: 2.5rem;
     --hwio-type-heading-leading: 1.2;
@@ -144,7 +146,7 @@
   }
 }
 @media (width >= 80rem) {
-  :root, [data-theme="hwio"] {
+  :where(:root), [data-theme="hwio"] {
     --hwio-type-display-size: 4.5rem;
     --hwio-type-heading-size: 3rem;
     --hwio-type-subheading-size: 2rem;

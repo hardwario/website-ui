@@ -36,8 +36,12 @@
 
 [data-theme="er3o-dark"] {
   --hwio-font-sans: 'Poppins', 'Poppins Fallback', ui-sans-serif, system-ui, sans-serif;
+  --hwio-font-fallback: 'Poppins Fallback', ui-sans-serif, system-ui, sans-serif;
   --hwio-container: 1275px;
   --hwio-container-pad: 27px;
+  --hwio-grid-columns: initial;
+  --hwio-grid-width: initial;
+  --hwio-grid-gutter: initial;
   --er3o-gradient: linear-gradient(90deg, #7DE314, #01CC9B, #14A0C0);
   --hwio-chart-1: initial;
   --hwio-chart-2: initial;
@@ -125,6 +129,7 @@
   --hwio-choice-title-size: 1.75rem;
   --hwio-choice-title-leading: 1.3;
   --hwio-choice-title-tracking: -0.01em;
+  --hwio-type-chip-leading: initial;
 }
 
 @media (width >= 48rem) {
