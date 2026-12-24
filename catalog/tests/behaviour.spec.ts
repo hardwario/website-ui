@@ -919,6 +919,107 @@ test.describe('form labels', () => {
   }
 });
 
+// On a phone a label longer than its button takes a second line and the button grows with it, on every theme and at
+// every size; a label of one line leaves the button at the height of its size, and an icon button stays square.
+test.describe('button labels on a phone', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+  const long = 'Rechnung in Odoo erstellen und anschließend verbindlich buchen';
+  const sizes = ['btn-xs', 'btn-sm', 'btn-md', 'btn-lg'];
+
+  // Buttons of one kind in a column of 240 px: their box, the box of their words, and the height of their size.
+  const measure = (page: Page, label: string, classes: string[]) =>
+    page.evaluate(({ label, classes }) => {
+      const column = document.createElement('div');
+      column.style.width = '240px';
+      const buttons = classes.map((name, i) => {
+        const button = document.createElement(i % 2 ? 'a' : 'button');
+        button.className = `btn btn-primary ${name}`;
+        button.textContent = label;
+        column.append(button);
+        return button;
+      });
+      document.querySelector('.catalog-stage')!.prepend(column);
+      const measured = buttons.map((button, i) => {
+        const words = document.createRange();
+        words.selectNodeContents(button);
+        const ruler = document.createElement('div');
+        ruler.style.height = 'var(--size)';
+        button.append(ruler);
+        const size = parseFloat(getComputedStyle(ruler).height);
+        ruler.remove();
+        const box = button.getBoundingClientRect();
+        const text = words.getBoundingClientRect();
+        return {
+          name: classes[i], size, width: box.width, height: box.height, lines: words.getClientRects().length,
+          above: text.top - box.top, below: box.bottom - text.bottom, before: text.left - box.left, after: box.right - text.right,
+        };
+      });
+      column.remove();
+      return measured;
+    }, { label, classes });
+
+  for (const theme of ['hwio', 'er3o']) {
+    test(`a long label stays inside its button (${theme})`, async ({ page }) => {
+      await page.goto(`/${theme}/primitives/`);
+      await page.evaluate(() => document.fonts.ready);
+      for (const button of await measure(page, long, sizes)) {
+        expect(button.lines, button.name).toBeGreaterThan(1);
+        expect(button.width, button.name).toBeLessThanOrEqual(240);
+        expect(button.height, button.name).toBeGreaterThan(button.size);
+        for (const side of ['above', 'below', 'before', 'after'] as const) {
+          expect(button[side], `${button.name} ${side}`).toBeGreaterThanOrEqual(3);
+        }
+      }
+    });
+
+    test(`a label of one line and an icon leave the button at its size (${theme})`, async ({ page }) => {
+      await page.goto(`/${theme}/primitives/`);
+      await page.evaluate(() => document.fonts.ready);
+      for (const button of await measure(page, 'Buchen', sizes)) {
+        expect(button.lines, button.name).toBe(1);
+        expect(button.height, button.name).toBeCloseTo(button.size, 1);
+      }
+      for (const button of await measure(page, '+', ['btn-square btn-sm', 'btn-square'])) {
+        expect(button.height, button.name).toBeCloseTo(button.size, 1);
+        expect(button.width, button.name).toBeCloseTo(button.size, 1);
+      }
+    });
+  }
+
+  test('a small button beside a larger one keeps its height', async ({ page }) => {
+    await page.goto('/hwio/primitives/');
+    const [small, large] = await page.evaluate(() => {
+      const row = document.createElement('div');
+      row.style.display = 'flex';
+      for (const size of ['btn-sm', 'btn-lg']) {
+        const button = document.createElement('button');
+        button.className = `btn btn-primary ${size}`;
+        button.textContent = 'Buchen';
+        row.append(button);
+      }
+      document.querySelector('.catalog-stage')!.prepend(row);
+      return [...row.children].map((button) => button.getBoundingClientRect().height);
+    });
+    expect(small).toBeLessThan(large - 8);
+  });
+
+  test('a utility class on a button still has the last word', async ({ page }) => {
+    await page.goto('/hwio/primitives/');
+    const height = await page.evaluate(() => {
+      const button = document.createElement('button');
+      button.className = 'btn btn-primary';
+      button.textContent = 'Buchen';
+      const rule = new CSSStyleSheet();
+      rule.replaceSync('@layer utilities { .probe-tall { min-height: 100px; } }');
+      document.adoptedStyleSheets.push(rule);
+      button.classList.add('probe-tall');
+      document.querySelector('.catalog-stage')!.prepend(button);
+      return button.getBoundingClientRect().height;
+    });
+    expect(height).toBe(100);
+  });
+});
+
 // Paper and "Save as PDF" show the whole page: nothing waits for a scroll, and no fixed layer repeats on every sheet.
 test.describe('print', () => {
   test.use({ reducedMotion: 'no-preference' });

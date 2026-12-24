@@ -106,17 +106,25 @@ html.fonts-failed [data-theme] {
   --hwio-font-sans: var(--hwio-font-fallback);
 }
 
-@layer components {
-  /* Phones: a button label wider than its column wraps onto a second line instead of pushing the
-     page sideways; one-line buttons keep their height. */
+/* Phones: a button label wider than its column wraps onto a second line instead of pushing the page
+   sideways, and the button grows with it; one-line and icon buttons keep their height. In DaisyUI's own
+   layer, one step above the height it gives every button (utilities.daisyui.l1.l2.l3): the components
+   layer is weaker than that, and unlayered the rule would beat a site's utilities. */
+@layer utilities {
   @media (width < 40rem) {
-    .btn {
-      max-width: 100%;
-      height: auto;
-      min-height: var(--size);
-      padding-block: 0.375rem;
+    .btn:where(:not(.btn-square, .btn-circle)) {
+      @layer daisyui.l1.l2 {
+        max-width: 100%;
+        /* Not auto, which would stretch a small button to the height of a larger one beside it. */
+        height: fit-content;
+        min-height: var(--size);
+        padding-block: clamp(0px, (var(--size) - 1lh) / 2 - var(--border), 0.375rem);
+      }
     }
   }
+}
+
+@layer components {
   /* Rhythm (direction A): 80 / 112 px sections, 40 / 48 px compact bands. */
   .hwio-section { padding-block: calc(var(--spacing) * 20); }
   .hwio-section-compact { padding-block: calc(var(--spacing) * 10); }
@@ -643,7 +651,7 @@ html.fonts-failed [data-theme] {
   }
 }
 .btn-sm { --fontsize: 0.875rem; padding-inline: 1rem; }
-.btn-lg { height: var(--size); --fontsize: 0.9375rem; padding-inline: 1.75rem; }
+.btn-lg { --fontsize: 0.9375rem; padding-inline: 1.75rem; }
 .btn-square, .btn-circle { padding-inline: 0; }
 .card .card-body { --card-p: 2rem; }
 /* DaisyUI sets .label to 60 % of the text colour, which fails AA at 14 px (4.1:1 on white). R5:
