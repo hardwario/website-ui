@@ -933,6 +933,13 @@ test.describe('print', () => {
     expect(inside).toBe(true);
   });
 
+  test('a photograph under White type keeps its scrim', async ({ page }) => {
+    await page.goto('/hwio/stories/');
+    await print(page);
+    const card = page.locator(':has(> .hwio-scrim)').first();
+    expect(await card.evaluate((el) => [getComputedStyle(el).printColorAdjust, getComputedStyle(el.querySelector('h3, p')!).printColorAdjust])).toEqual(['exact', 'exact']);
+  });
+
   test('a dark page prints in the light theme and is dark again afterwards', async ({ page }) => {
     await page.goto('/hwio/header/');
     const html = page.locator('html');

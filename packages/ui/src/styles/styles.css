@@ -605,7 +605,7 @@ html.fonts-failed [data-theme] {
   /* Paper and "Save as PDF": the whole page is on the sheet at once. Content waiting for its reveal shows (the
      visitor may never have scrolled to it), entrances and the logo row stand still with every logo in view, the
      gradient words print as plain text (a browser leaves backgrounds out by default, and with them the letters),
-     and the cookie banner and its settings, fixed layers a browser repeats on every sheet, stay off. The theme
+     a photograph under White type keeps its scrim, and the cookie banner and its settings, fixed layers a browser repeats on every sheet, stay off. The theme
      runtime prints a dark page in the light theme, and the counter runtime prints final figures. */
   @media print {
     *,
@@ -621,6 +621,8 @@ html.fonts-failed [data-theme] {
     [data-hwio-consent-modal] { display: none !important; }
     .hwio-key-figure,
     .hwio-grad { background-image: none !important; -webkit-text-fill-color: currentColor !important; }
+    /* Where backgrounds are left out, a browser draws a scrim as a solid white box over its photograph. */
+    :has(> .hwio-scrim) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 }
 
