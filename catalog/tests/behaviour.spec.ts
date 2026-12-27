@@ -351,6 +351,8 @@ test.describe('touch targets on a phone', () => {
     }, [dx, dy] as const);
     for (const dy of [-21, 21]) expect(await hit('a:has-text("See the wiring")', 0.5, dy)).toContain('See the wiring');
     expect(await hit('[data-catalog-cover]', 0.95, -40)).toContain('Read the guide');
+    await page.goto('/hwio/stories/');
+    expect(await hit('[data-catalog-photo-cover]', 0.5, -80)).toContain('Read the story');
   });
 
   test('every site name of the closing bar is 44 px high and none overlaps another', async ({ page }) => {
@@ -971,6 +973,74 @@ test.describe('form status line', () => {
 // would take the viewport's width instead and grow with the window, and one whose nearest container is a whole panel
 // would glow as if it filled the panel. Every component that draws one gives it its own frame: the nearest size
 // container of each rendered glow is at most four times as wide as the glowing picture.
+for (const width of [390, 1280]) {
+  test(`White type reads on a white photograph, however long it is (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/hwio/');
+    const cards = page.locator('.hwio-card-link:has(> .hwio-photo-words)');
+    expect(await cards.count()).toBe(3);
+    await page.addStyleTag({ content: '.hwio-card-link img { filter: brightness(0) invert(1); } .hwio-photo-words * { color: transparent !important; }' });
+    for (const card of await cards.all()) {
+      const lines = await card.evaluate((el) => {
+        const frame = el.getBoundingClientRect();
+        return [...el.querySelectorAll('.hwio-photo-words > *')].flatMap((line) => {
+          const range = document.createRange();
+          range.selectNodeContents(line);
+          return [...range.getClientRects()].map((r) => r.top - frame.top);
+        });
+      });
+      const shot = (await card.screenshot()).toString('base64');
+      const contrast = await page.evaluate(async ({ shot, top }) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${shot}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        const [r] = context.getImageData(Math.round(image.width / 2), Math.max(0, Math.round(top) + 2), 1, 1).data;
+        const c = r! / 255;
+        const luminance = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        return 1.05 / (luminance + 0.05);
+      }, { shot, top: Math.min(...lines) });
+      expect(contrast).toBeGreaterThan(4.5);
+    }
+  });
+}
+
+test('an arrow or an icon never stands alone on the next line', async ({ page }) => {
+  // Every width from a word to the whole label: the mark shares its line with the end of the last word.
+  const orphans = (selector: string, mark: string) => page.locator(selector).first().evaluate((link, sel) => {
+    const el = link.querySelector(sel)!;
+    const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+    let last: Text | undefined;
+    for (let node = walker.nextNode() as Text | null; node && !el.contains(node); node = walker.nextNode() as Text | null) if (node.data.trim()) last = node;
+    const at = last!.data.trimEnd().length - 1;
+    const box = link.parentElement!;
+    const full = link.getBoundingClientRect().width;
+    const lines = new Set<number>();
+    let alone = 0;
+    for (let width = Math.ceil(full) + 4; width > 40; width -= 1) {
+      box.style.width = `${width}px`;
+      const range = document.createRange();
+      range.setStart(last!, at);
+      range.setEnd(last!, at + 1);
+      const letter = range.getBoundingClientRect();
+      const box2 = el.getBoundingClientRect();
+      lines.add(Math.round(link.getBoundingClientRect().height));
+      if (box2.top >= letter.bottom - 2) alone += 1;
+    }
+    return { alone, wrapped: lines.size > 1 };
+  }, mark);
+  await page.goto('/hwio/');
+  await page.evaluate(() => { document.body.style.hyphens = 'manual'; });
+  expect(await orphans('[data-hwio-footer] ul a:has(svg):has-text("Visit Store")', 'svg')).toEqual({ alone: 0, wrapped: true });
+  await page.goto('/hwio/diagram/');
+  expect(await orphans('a:has-text("See the wiring")', '.hwio-arrow')).toEqual({ alone: 0, wrapped: true });
+});
+
 test('every product glow sits inside its own size container', async ({ page }) => {
   for (const theme of ['hwio', 'hwio-dark']) {
     await page.goto(`/${theme}/`);
@@ -1227,7 +1297,7 @@ test.describe('print', () => {
   test('a photograph under White type keeps its scrim', async ({ page }) => {
     await page.goto('/hwio/stories/');
     await print(page);
-    const card = page.locator(':has(> .hwio-scrim)').first();
+    const card = page.locator(':has(> .hwio-photo-words)').first();
     expect(await card.evaluate((el) => [getComputedStyle(el).printColorAdjust, getComputedStyle(el.querySelector('h3, p')!).printColorAdjust])).toEqual(['exact', 'exact']);
   });
 
