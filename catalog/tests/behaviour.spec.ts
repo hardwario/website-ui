@@ -1010,6 +1010,28 @@ for (const width of [390, 1280]) {
   });
 }
 
+test('the icon of a footer link stays at the end of a label that wraps', async ({ page }) => {
+  await page.goto('/hwio/');
+  const link = page.locator('[data-hwio-footer] ul a:has(svg)').first();
+  const line = () => link.evaluate((el) => {
+    const text = document.createRange();
+    text.selectNodeContents(el.firstChild!);
+    const rects = [...text.getClientRects()].filter((r) => r.width > 0);
+    const last = rects.at(-1)!;
+    const icon = el.querySelector('svg')!.getBoundingClientRect();
+    return { lines: new Set(rects.map((r) => Math.round(r.top))).size, gap: icon.left - last.right, off: icon.top + icon.height / 2 - (last.top + last.height / 2) };
+  });
+  const single = await line();
+  await link.evaluate((el) => { el.firstChild!.textContent = `Allgemeine Geschäftsbedingungen und noch ein paar Wörter${'\u00a0'}`; });
+  const wrapped = await line();
+  expect(single.lines).toBe(1);
+  expect(wrapped.lines).toBeGreaterThan(1);
+  for (const { gap, off } of [single, wrapped]) {
+    expect(Math.abs(gap)).toBeLessThan(6);
+    expect(Math.abs(off)).toBeLessThan(2);
+  }
+});
+
 test('every product glow sits inside its own size container', async ({ page }) => {
   for (const theme of ['hwio', 'hwio-dark']) {
     await page.goto(`/${theme}/`);

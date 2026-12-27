@@ -43,10 +43,13 @@ interface Props {
   class?: string;
 }
 const { columns, social = [], branches, legal = [], cookieSettingsLabel, sites, copyright, tagline, brand, class: className = '' } = Astro.props;
-const linkClass = 'inline-flex items-center gap-1 text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
+// The icon is set in the text, tied to the last word by a no-break space: a label that wraps (DE "Allgemeine
+// Geschäftsbedingungen") keeps it at its end; in a flex row it stood alone at the far edge of the column.
+const linkClass = 'inline-block text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
 // A branch's map link stands alone under the company name: block-level (as wide as its text), so axe does not read it
 // as a colour-only link inside a run of text (link-in-text-block flagged the Polish footer).
-const branchLinkClass = linkClass.replace('inline-flex', 'flex w-fit');
+const branchLinkClass = linkClass.replace('inline-block', 'block w-fit');
+const inlineIcon = 'inline-block align-[-0.1375em]';
 const iconClass = 'text-neutral-content transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
 const icons = social;
 const hasLegal = legal.length > 0 || Boolean(cookieSettingsLabel);
@@ -107,7 +110,7 @@ const hasSites = Boolean(sites && sites.items.length > 0);
             {branches.items.map((b) => (
               <div>
                 <p class="opacity-80">{b.name}</p>
-                <a href={b.mapUrl} target="_blank" rel="noopener noreferrer" class={branchLinkClass}>{b.country}<HWioIcon name="external" size="sm" /></a>
+                <a href={b.mapUrl} target="_blank" rel="noopener noreferrer" class={branchLinkClass}>{b.country}&nbsp;<HWioIcon name="external" size="sm" class={inlineIcon} /></a>
               </div>
             ))}
           </div>
@@ -120,7 +123,7 @@ const hasSites = Boolean(sites && sites.items.length > 0);
             {col.links.map((l) => (
               <li>
                 <a href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined} class={linkClass} data-track={l.track?.id} data-track-location={l.track?.location ?? 'footer'}>
-                  {l.label}{l.external && <HWioIcon name="external" size="sm" />}
+                  {l.label}{l.external && <>&nbsp;<HWioIcon name="external" size="sm" class={inlineIcon} /></>}
                 </a>
               </li>
             ))}
@@ -132,7 +135,7 @@ const hasSites = Boolean(sites && sites.items.length > 0);
           <slot name="legal-title" />
           <ul class="space-y-1 text-base">
             {legal.map((l) => (
-              <li><a href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined} class={linkClass}>{l.label}{l.external && <HWioIcon name="download" size="sm" />}</a></li>
+              <li><a href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined} class={linkClass}>{l.label}{l.external && <>&nbsp;<HWioIcon name="download" size="sm" class={inlineIcon} /></>}</a></li>
             ))}
             {cookieSettingsLabel && <li><button type="button" data-hwio-cookie-settings class="text-left text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]">{cookieSettingsLabel}</button></li>}
           </ul>
