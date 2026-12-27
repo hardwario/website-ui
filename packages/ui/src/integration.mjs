@@ -4,13 +4,15 @@
 // It (1) forces component scripts to stay external (script-src 'self' covers them), (2) serves the
 // brand fonts and logos in dev and copies them into the build output, (3) writes `_headers`
 // from one options object so security headers have a single source of truth, (4) limits
-// Tailwind's scan of the package components to the ones the site imports (component-sources.mjs).
+// Tailwind's scan of the package components to the ones the site imports (component-sources.mjs), (5) ties
+// one-letter words, units and grouped numbers with no-break spaces in the built pages (typography.mjs).
 import { copyFileSync, mkdirSync, readdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { hwioRenderHeadersFile } from '@hubpav/hwio-web-worker/headers';
 import { hwioComponentSourcesPlugin } from './component-sources.mjs';
+import { hwioNoBreakSpaces } from './typography.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -21,13 +23,14 @@ function brandDir() {
 const MIME = { '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 
 /**
- * @param {{ headers?: import('@hubpav/hwio-web-worker/headers').HWioHeadersOptions | false, assets?: boolean, fonts?: string[], componentCss?: 'used' | 'all' }} [options]
+ * @param {{ headers?: import('@hubpav/hwio-web-worker/headers').HWioHeadersOptions | false, assets?: boolean, fonts?: string[], componentCss?: 'used' | 'all', typography?: boolean }} [options]
  *   fonts: font families (file-name prefixes in @hubpav/hwio-brand/dist/fonts) copied to /fonts; default ['inter'].
  *   componentCss: 'used' (default) emits CSS for the components the site imports, 'all' for every component.
+ *   typography: false leaves the spaces of the built pages as written.
  * @returns {import('astro').AstroIntegration}
  */
 export function hwioUi(options = {}) {
-  const { headers = false, assets = true, fonts = ['inter'], componentCss = 'used' } = options;
+  const { headers = false, assets = true, fonts = ['inter'], componentCss = 'used', typography = true } = options;
   const brand = brandDir();
   const fontsDir = join(brand, 'dist/fonts');
   const logosDir = join(brand, 'logos');
@@ -52,6 +55,15 @@ export function hwioUi(options = {}) {
       },
       'astro:build:done': ({ dir }) => {
         const out = fileURLToPath(dir);
+        if (typography) {
+          for (const name of readdirSync(out, { recursive: true })) {
+            if (extname(name) !== '.html') continue;
+            const file = join(out, name);
+            const html = readFileSync(file, 'utf8');
+            const tied = hwioNoBreakSpaces(html);
+            if (tied !== html) writeFileSync(file, tied);
+          }
+        }
         if (assets) {
           for (const [src, dest] of [[fontsDir, 'fonts'], [logosDir, 'brand']]) {
             if (!existsSync(src)) continue;
