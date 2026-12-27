@@ -1,7 +1,7 @@
 ---
 /**
  * Customer-story card: a field photograph under the guidelines' scrim (chapter 08), the customer as a
- * caps kicker and what they built as the title, White type over the dark, calm bottom of the frame;
+ * caps kicker and what they built as the title, White type on a scrim that grows with it;
  * the whole card links to the case study (its title underlines on hover and focus, the arrow nudges).
  * Pass the photograph as `image`, or your own picture in the `media` slot. Logos stay out: the card
  * names the customer in text (the kicker) only when consent or a published case study allows it.
@@ -29,8 +29,7 @@ const Heading = headingLevel;
   <slot name="media">
     {image && <HWioPhoto image={image} aspect={aspect} focus={focus} rounded="2xl" eager={eager} imgClass="transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none" />}
   </slot>
-  <div class="hwio-scrim pointer-events-none absolute inset-0 rounded-2xl"></div>
-  <div class="absolute inset-x-0 bottom-0 p-6 lg:p-7">
+  <div class="hwio-photo-words p-6 lg:p-7">
     <p class="hwio-kicker text-[var(--hwio-kicker-on-neutral,#d1d5db)]">{kicker}</p>
     <Heading class="hwio-role-title hwio-card-title mt-2 text-white">{title}</Heading>
     <p class="hwio-weight-label mt-3 text-[0.9375rem] text-white">{linkLabel}<span aria-hidden="true" class="hwio-arrow ml-1.5">→</span></p>

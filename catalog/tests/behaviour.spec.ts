@@ -351,6 +351,8 @@ test.describe('touch targets on a phone', () => {
     }, [dx, dy] as const);
     for (const dy of [-21, 21]) expect(await hit('a:has-text("See the wiring")', 0.5, dy)).toContain('See the wiring');
     expect(await hit('[data-catalog-cover]', 0.95, -40)).toContain('Read the guide');
+    await page.goto('/hwio/stories/');
+    expect(await hit('[data-catalog-photo-cover]', 0.5, -80)).toContain('Read the story');
   });
 
   test('every site name of the closing bar is 44 px high and none overlaps another', async ({ page }) => {
@@ -971,6 +973,43 @@ test.describe('form status line', () => {
 // would take the viewport's width instead and grow with the window, and one whose nearest container is a whole panel
 // would glow as if it filled the panel. Every component that draws one gives it its own frame: the nearest size
 // container of each rendered glow is at most four times as wide as the glowing picture.
+for (const width of [390, 1280]) {
+  test(`White type reads on a white photograph, however long it is (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/hwio/');
+    const cards = page.locator('.hwio-card-link:has(> .hwio-photo-words)');
+    expect(await cards.count()).toBe(3);
+    await page.addStyleTag({ content: '.hwio-card-link img { filter: brightness(0) invert(1); } .hwio-photo-words * { color: transparent !important; }' });
+    for (const card of await cards.all()) {
+      const lines = await card.evaluate((el) => {
+        const frame = el.getBoundingClientRect();
+        return [...el.querySelectorAll('.hwio-photo-words > *')].flatMap((line) => {
+          const range = document.createRange();
+          range.selectNodeContents(line);
+          return [...range.getClientRects()].map((r) => r.top - frame.top);
+        });
+      });
+      const shot = (await card.screenshot()).toString('base64');
+      const contrast = await page.evaluate(async ({ shot, top }) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${shot}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        const [r] = context.getImageData(Math.round(image.width / 2), Math.max(0, Math.round(top) + 2), 1, 1).data;
+        const c = r! / 255;
+        const luminance = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        return 1.05 / (luminance + 0.05);
+      }, { shot, top: Math.min(...lines) });
+      expect(contrast).toBeGreaterThan(4.5);
+    }
+  });
+}
+
 test('every product glow sits inside its own size container', async ({ page }) => {
   for (const theme of ['hwio', 'hwio-dark']) {
     await page.goto(`/${theme}/`);
@@ -1227,7 +1266,7 @@ test.describe('print', () => {
   test('a photograph under White type keeps its scrim', async ({ page }) => {
     await page.goto('/hwio/stories/');
     await print(page);
-    const card = page.locator(':has(> .hwio-scrim)').first();
+    const card = page.locator(':has(> .hwio-photo-words)').first();
     expect(await card.evaluate((el) => [getComputedStyle(el).printColorAdjust, getComputedStyle(el.querySelector('h3, p')!).printColorAdjust])).toEqual(['exact', 'exact']);
   });
 

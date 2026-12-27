@@ -1,6 +1,7 @@
 ---
-// HWioStoryCard (field photograph under the guidelines' scrim) and HWioApplicationTile (photograph or
+// HWioStoryCard (field photograph, White type on the guidelines' scrim) and HWioApplicationTile (photograph or
 // product cut-out; a row on phones). Copy from the www pages (owner review 2026-10-30).
+import HWioPhoto from '@hubpav/hwio-ui/components/HWioPhoto.astro';
 import HWioStoryCard from '@hubpav/hwio-ui/components/HWioStoryCard.astro';
 import HWioApplicationTile from '@hubpav/hwio-ui/components/HWioApplicationTile.astro';
 const NBSP = '\u00a0';
@@ -15,6 +16,14 @@ const gauger = { src: '/images/gauger-right-300.webp', alt: 'GAUGER pulse counte
     <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
       <HWioStoryCard href="#statotest" kicker="Statotest" title="Bridge monitoring as a service, on its own firmware" linkLabel="Read case study" image={bridge} focus="top" eager track={{ id: 'case-statotest', location: 'catalog' }} />
       <HWioStoryCard href="#grainlink" kicker="GrainLink" title={`More than 1${NBSP}000 units on grain bins in North America`} linkLabel="Read case study" image={grainlink} eager track={{ id: 'case-grainlink', location: 'catalog' }} />
+      <HWioStoryCard href="#long" kicker="Dlouhý text" title="Dlouhý český nadpis, který na telefonu zabere víc řádků než anglický a musí zůstat čitelný i na světlé fotografii" linkLabel="Přečíst příběh" image={wmbus} aspect="4/3" eager track={{ id: 'case-long', location: 'catalog' }} />
+    </div>
+    <div class="group relative mt-6 overflow-hidden rounded-2xl" data-catalog-photo-cover>
+      <HWioPhoto image={grainlink} aspect="16/9" eager />
+      <div class="hwio-photo-words p-7">
+        <h3>One link covers its photograph</h3>
+        <a href="#top" class="hwio-link-cover mt-3 font-bold text-white">Read the story <span aria-hidden="true" class="hwio-arrow">→</span></a>
+      </div>
     </div>
     <div class="mt-14 grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
       <HWioApplicationTile href="#grain" title="Grain bin monitoring" line={`More than 1${NBSP}000 GrainLink units in North America.`} image={grainlink} references={['GrainLink']} eager track={{ id: 'application-grain', location: 'catalog' }} />

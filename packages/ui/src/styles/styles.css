@@ -576,10 +576,33 @@ html.fonts-failed [data-theme] {
     text-decoration-thickness: 1px;
   }
 
-  /* White type over a photograph only on the guidelines' scrim (chapter 08): clear over the top
-     third, 45 % black at 60 %, 92 % at the bottom. */
-  .hwio-scrim {
-    background-image: linear-gradient(180deg, rgb(0 0 0 / 0) 33%, rgb(0 0 0 / 0.45) 60%, rgb(0 0 0 / 0.92) 100%);
+  /* White type over a photograph only on the guidelines' scrim (chapter 08): clear over the top third, 45 % black at
+     60 %, 92 % at the bottom. The scrim belongs to the words: it starts 6rem above their block, whose top is the 60 %
+     mark while the words are short, and grows with them, so a long German title on a phone cannot climb out of the
+     dark (it stood on a light sky at 2.3:1). Under the first line the black is 60 %, so White reads on any photograph.
+     The block is the last child of the photograph's positioned, clipped frame; its padding is the card's. */
+  .hwio-photo-words {
+    position: absolute;
+    inset: auto 0 0;
+    isolation: isolate;
+    display: flex;
+    min-height: 40%;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    color: #fff;
+  }
+  .hwio-photo-words::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -6rem 0 0;
+    background-image: linear-gradient(180deg, rgb(0 0 0 / 0), rgb(0 0 0 / 0.45) 6rem, rgb(0 0 0 / 0.6) 7.5rem, rgb(0 0 0 / 0.92));
+  }
+  /* The words are positioned, so a link in them that covers its card (.hwio-link-cover) would stop at their top edge:
+     its area reaches up over the photograph, and the card's clip ends it. */
+  .hwio-photo-words .hwio-link-cover::after {
+    top: -100lvh;
   }
 
   /* Product cut-outs (owner, 2026-12-15): every product stands on white in one outer glow, the recipe of
@@ -658,7 +681,7 @@ html.fonts-failed [data-theme] {
     .hwio-key-figure,
     .hwio-grad { background-image: none !important; -webkit-text-fill-color: currentColor !important; }
     /* Where backgrounds are left out, a browser draws a scrim as a solid white box over its photograph. */
-    :has(> .hwio-scrim) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    :has(> .hwio-photo-words) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 }
 
