@@ -283,6 +283,147 @@ test.describe('motion with motion allowed', () => {
     await scene.scrollIntoViewIfNeeded();
     await expect(scene).toHaveClass(/hwio-iso-play/);
   });
+
+  test('a scene in view at load hides every part before it plays', async ({ page }) => {
+    // A transition delay set before the hidden state also delays the hiding: the later parts of a hero scene then
+    // stood there from the start and nothing was built. The observer runs right after the runtime has armed the scene.
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const scene = document.querySelector('[data-hwio-iso]');
+        if (!scene) return;
+        new MutationObserver((_, observer) => {
+          if (!scene.classList.contains('hwio-iso-anim')) return;
+          observer.disconnect();
+          (window as unknown as { __opacities: string[] }).__opacities = Array.from(scene.querySelectorAll('.iso-object')).map((el) => getComputedStyle(el).opacity);
+        }).observe(scene, { attributes: true, attributeFilter: ['class'] });
+      });
+    });
+    await page.goto('/hwio/motion/');
+    await expect(page.locator('[data-hwio-iso]')).toHaveClass(/hwio-iso-play/);
+    const opacities = await page.evaluate(() => (window as unknown as { __opacities: string[] }).__opacities);
+    expect(opacities.length).toBeGreaterThan(2);
+    expect(new Set(opacities)).toEqual(new Set(['0']));
+  });
+
+  test('a drawing kept in its file is fetched from 1024 px only, once, and fills the empty frame', async ({ page }) => {
+    let requests = 0;
+    page.on('request', (request) => { if (/iso-site-online[^/]*\.svg/.test(request.url())) requests += 1; });
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto('/hwio/contact/');
+    const scene = page.locator('[data-hwio-iso-src]');
+    await page.waitForTimeout(400);
+    expect(requests).toBe(0);
+    expect(await scene.locator('.iso-object').count()).toBe(0);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(scene.locator('.iso-object').first()).toBeAttached();
+    expect(requests).toBe(1);
+    await scene.scrollIntoViewIfNeeded();
+    await expect(scene).toHaveClass(/hwio-iso-play/);
+  });
+});
+
+test.describe('touch targets on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('the theme toggle takes a finger 44 px wide and high, clear of the menu button', async ({ page }) => {
+    await page.goto('/hwio/header/');
+    const hit = await page.locator('.catalog-stage header').evaluate((header) => {
+      const toggle = header.querySelector('.hwio-theme-toggle')!;
+      const menu = header.querySelector('.hwio-menu-toggle')!;
+      const box = toggle.getBoundingClientRect();
+      const y = box.top + box.height / 2;
+      const x = box.left + box.width / 2;
+      const on = (px: number, py: number, el: Element) => { const at = document.elementFromPoint(px, py); return !!at && el.contains(at); };
+      return { left: on(x - 22, y, toggle), right: on(x + 22, y, toggle), top: on(x, y - 22, toggle), bottom: on(x, y + 22, toggle), menu: on(menu.getBoundingClientRect().left + 1, y, menu) };
+    });
+    expect(hit).toEqual({ left: true, right: true, top: true, bottom: true, menu: true });
+  });
+
+  test('a link that ends with the arrow takes a finger 44 px high; a covering link takes its card', async ({ page }) => {
+    await page.goto('/hwio/diagram/');
+    const link = page.locator('a', { hasText: 'See the wiring' });
+    expect(await link.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(30);
+    const hit = (selector: string, dx: number, dy: number) => page.locator(selector).evaluate((el, [x, y]) => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const box = el.getBoundingClientRect();
+      const at = document.elementFromPoint(box.left + (x < 1 ? box.width * x : x), box.top + box.height / 2 + y);
+      return at?.closest('a')?.textContent?.trim() ?? '';
+    }, [dx, dy] as const);
+    for (const dy of [-21, 21]) expect(await hit('a:has-text("See the wiring")', 0.5, dy)).toContain('See the wiring');
+    expect(await hit('[data-catalog-cover]', 0.95, -40)).toContain('Read the guide');
+  });
+
+  test('every site name of the closing bar is 44 px high and none overlaps another', async ({ page }) => {
+    await page.goto('/hwio/footer/');
+    const boxes = await page.locator('[data-hwio-footer-bar] nav a').evaluateAll((links) => links.map((a) => { const r = a.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; }));
+    expect(boxes.length).toBeGreaterThan(3);
+    for (const box of boxes) expect(box.bottom - box.top).toBeGreaterThanOrEqual(44);
+    boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => {
+      const overlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5;
+      expect(overlap).toBe(false);
+    }));
+  });
+});
+
+test.describe('forms and diagrams', () => {
+  test('the message field takes the free height of the card, so nothing stands empty under the button', async ({ page }) => {
+    await page.goto('/hwio/contact/');
+    await expect(page.locator('[data-hwio-iso-src] .iso-object').first()).toBeAttached();
+    const size = await page.locator('form[data-hs-form="contact"]').evaluate((form) => {
+      const body = form.closest('.card-body')!;
+      const inner = body.getBoundingClientRect().bottom - parseFloat(getComputedStyle(body).paddingBottom);
+      const button = form.querySelector('button[type="submit"]')!.getBoundingClientRect();
+      const heights = Array.from(form.querySelectorAll('.input, .select')).map((el) => Math.round(el.getBoundingClientRect().height));
+      return { gap: inner - button.bottom, textarea: form.querySelector('textarea')!.getBoundingClientRect().height, heights };
+    });
+    expect(Math.abs(size.gap)).toBeLessThan(2);
+    expect(size.textarea).toBeGreaterThan(160);
+    expect(new Set(size.heights).size).toBe(1);
+    // The consent line keeps its own height: DaisyUI lets every paragraph of a card grow.
+    expect(await page.locator('form[data-hs-form="contact"] p', { hasText: 'We use your details' }).evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(30);
+  });
+
+  test('a hint is read with its field, and the field stops at its length', async ({ page }) => {
+    await page.goto('/hwio/contact/');
+    const message = page.locator('form[data-hs-form="contact"] textarea[name="message"]');
+    await expect(message).toHaveAccessibleDescription('What you measure, where, and by when.');
+    await expect(message).toHaveAttribute('maxlength', '5000');
+  });
+
+  test('a short hyphenated term never breaks at its hyphen', async ({ page }) => {
+    await page.goto('/hwio/diagram/');
+    const lines = await page.locator('p:has-text("Readings travel over") > span').evaluateAll((spans) => spans.map((el) => el.getClientRects().length));
+    expect(lines).toEqual([1, 1]);
+  });
+
+  test('every box and wire of a row stands on one axis, inside the frame and outside it', async ({ page }) => {
+    await page.goto('/hwio/diagram/');
+    const axes = await page.locator('.hwio-bd:not(.hwio-bd-narrow)').evaluateAll((figures) => figures.map((figure) =>
+      Array.from(figure.querySelectorAll('.hwio-bd-node, .hwio-bd-wire')).map((el) => { const r = el.getBoundingClientRect(); return Math.round((r.top + r.height / 2) * 2) / 2; })));
+    expect(axes.length).toBe(2);
+    for (const row of axes) expect(Math.max(...row) - Math.min(...row)).toBeLessThanOrEqual(0.5);
+    // Every label stands clear above its wire, one line or two.
+    const gaps = await page.locator('.hwio-bd:not(.hwio-bd-narrow) .hwio-bd-wire').evaluateAll((wires) => wires.map((wire) => {
+      const box = wire.getBoundingClientRect();
+      return box.top + box.height / 2 - wire.querySelector('.hwio-bd-label')!.getBoundingClientRect().bottom;
+    }));
+    for (const gap of gaps) expect(Math.abs(gap - 6)).toBeLessThanOrEqual(1);
+  });
+
+  test('a checkbox is a square, not a circle', async ({ page }) => {
+    for (const theme of ['hwio', 'hwio-dark', 'er3o', 'er3o-dark']) {
+      await page.goto(`/${theme}/primitives/`);
+      expect(await page.locator('.checkbox').first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('4px');
+    }
+  });
+
+  test('a mega item marks the section the page belongs to', async ({ page }) => {
+    await page.goto('/hwio/header/');
+    const item = page.locator('.catalog-stage [data-hwio-mega-trigger="products"]');
+    await expect(item).toHaveAttribute('aria-current', 'true');
+    const plain = page.locator('.catalog-stage .hwio-nav a[aria-current="page"]');
+    expect(await item.evaluate((el) => getComputedStyle(el).color)).toBe(await plain.evaluate((el) => getComputedStyle(el).color));
+  });
 });
 
 // Owner ruling R3: nothing of the page paints before its faces have decoded. The gate script runs
@@ -1000,7 +1141,8 @@ test.describe('button labels on a phone', () => {
       document.querySelector('.catalog-stage')!.prepend(row);
       return [...row.children].map((button) => button.getBoundingClientRect().height);
     });
-    expect(small).toBeLessThan(large - 8);
+    // Whole pixels, so the edges are sharp on an ordinary screen: 40 px small, 48 px large (the button height).
+    expect([small, large]).toEqual([40, 48]);
   });
 
   test('a utility class on a button still has the last word', async ({ page }) => {

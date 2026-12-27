@@ -1,0 +1,267 @@
+---
+/**
+ * Block diagram (Brand Guidelines chapter 06): white nodes on a quiet ground, thin Gray orthogonal wires from a pad
+ * centred on the node's edge to an arrow touching the next one, a gradient frame around the part we provide. Left to
+ * right when the figure's content is at least 57rem wide (a 1 024 px viewport in a full container), top to bottom
+ * below, so a narrow column such as an article keeps the vertical layout. In a row every box and every wire sits on one
+ * axis, inside the frame and outside it; a node is at least as wide as its longest word and a wire as its label, and
+ * the wires give way first. `narrow` centres the vertical flow in a column of 26rem instead of stretching it.
+ * Text never below 12 px.
+ */
+import HWioNobr from './HWioNobr.astro';
+
+interface Node {
+  title: string;
+  sub?: string;
+  /** Someone else's part (the network, the customer's own application): a dashed frame. */
+  external?: boolean;
+}
+
+interface Props {
+  nodes: Node[];
+  /** Labels of the wires between consecutive nodes (nodes.length - 1). */
+  wires: string[];
+  /** Inclusive index range of the nodes we provide, framed by the gradient (at most five). */
+  provided: readonly [number, number];
+  providedLabel: string;
+  caption?: string;
+  /** Centre the vertical flow in a 26rem column (for a wide ground that stays vertical, as in an article). */
+  narrow?: boolean;
+  class?: string;
+}
+const { nodes, wires, provided, providedLabel, caption, narrow = false, class: className = '' } = Astro.props;
+const [from, to] = provided;
+const before = nodes.slice(0, from);
+const inside = nodes.slice(from, to + 1);
+const after = nodes.slice(to + 1);
+const wireAt = (i: number) => wires[i] ?? '';
+// Five nodes or more in a row get tighter boxes below a 1 280 px viewport, so long words fit at 1 024 px.
+const many = nodes.length >= 5;
+---
+<figure class:list={['hwio-bd', { 'hwio-bd-narrow': narrow, 'hwio-bd-many': many }, className]}>
+  <div class="hwio-bd-row">
+    {before.map((node, i) => (
+      <>
+        <div class:list={['hwio-bd-node', node.external && 'hwio-bd-node-external']}><p class="hwio-bd-title"><HWioNobr text={node.title} /></p>{node.sub && <p class="hwio-bd-sub"><HWioNobr text={node.sub} /></p>}</div>
+        <div class="hwio-bd-wire"><span class="hwio-bd-pad" aria-hidden="true"></span><span class="hwio-bd-label"><HWioNobr text={wireAt(i)} /></span></div>
+      </>
+    ))}
+    <div class="hwio-bd-frame" data-inside={inside.length}>
+      <p class="hwio-bd-frame-label">{providedLabel}</p>
+      <div class="hwio-bd-row">
+        {inside.map((node, i) => (
+          <>
+            {i > 0 && <div class="hwio-bd-wire"><span class="hwio-bd-pad" aria-hidden="true"></span><span class="hwio-bd-label"><HWioNobr text={wireAt(from + i - 1)} /></span></div>}
+            <div class:list={['hwio-bd-node', node.external && 'hwio-bd-node-external']}><p class="hwio-bd-title"><HWioNobr text={node.title} /></p>{node.sub && <p class="hwio-bd-sub"><HWioNobr text={node.sub} /></p>}</div>
+          </>
+        ))}
+      </div>
+    </div>
+    {after.map((node, i) => (
+      <>
+        <div class="hwio-bd-wire"><span class="hwio-bd-pad" aria-hidden="true"></span><span class="hwio-bd-label"><HWioNobr text={wireAt(to + i)} /></span></div>
+        <div class:list={['hwio-bd-node', node.external && 'hwio-bd-node-external']}><p class="hwio-bd-title"><HWioNobr text={node.title} /></p>{node.sub && <p class="hwio-bd-sub"><HWioNobr text={node.sub} /></p>}</div>
+      </>
+    ))}
+  </div>
+  {caption && <figcaption class="hwio-caption mt-6 text-center lg:mt-8">{caption}</figcaption>}
+</figure>
+
+<style>
+  .hwio-bd {
+    container-type: inline-size;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background-color: var(--color-base-200);
+  }
+  @media (width >= 40rem) {
+    .hwio-bd { padding: 2rem; }
+  }
+  @media (width >= 64rem) {
+    .hwio-bd { padding: 3rem 2rem; }
+  }
+  .hwio-bd-narrow > .hwio-bd-row {
+    max-width: 26rem;
+    margin-inline: auto;
+  }
+  /* Inside long-form prose (an article) the prose margins of p must not reach the diagram. */
+  .hwio-bd-title,
+  .hwio-bd-sub,
+  .hwio-bd-frame-label {
+    margin-bottom: 0;
+  }
+  .hwio-bd-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hwio-bd-node {
+    min-width: 0;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--color-base-300);
+    border-radius: 0.75rem;
+    background-color: var(--color-base-100);
+  }
+  .hwio-bd-node-external {
+    border-style: dashed;
+    border-color: var(--hwio-text-secondary, currentColor);
+  }
+  .hwio-bd-title {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .hwio-bd-sub {
+    margin-top: 0.25rem;
+    color: var(--hwio-text-secondary, currentColor);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .hwio-bd-frame {
+    position: relative;
+    padding: 2rem 0.75rem 0.75rem;
+    border: 2px solid transparent;
+    border-radius: 1rem;
+    background:
+      linear-gradient(var(--color-base-200), var(--color-base-200)) padding-box,
+      var(--hwio-gradient, linear-gradient(var(--color-primary), var(--color-primary))) border-box;
+  }
+  .hwio-bd-frame-label {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.875rem;
+    color: var(--hwio-text-secondary, currentColor);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  /* A wire: a pad, a thin Gray line and an arrow; its label beside the line. */
+  .hwio-bd-wire {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding-left: calc(50% + 0.875rem);
+  }
+  .hwio-bd-wire::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0.5rem;
+    border-left: 1px solid var(--hwio-text-secondary, currentColor);
+  }
+  .hwio-bd-wire::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    border-top: 8px solid var(--hwio-text-secondary, currentColor);
+    border-left: 4.5px solid transparent;
+    border-right: 4.5px solid transparent;
+  }
+  .hwio-bd-pad {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    transform: translate(-50%, -50%);
+    background-color: var(--hwio-text-secondary, currentColor);
+  }
+  .hwio-bd-label {
+    color: var(--hwio-text-secondary, currentColor);
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+  @container (width >= 57rem) {
+    .hwio-bd-row {
+      --hwio-bd-gap: 6.5rem;
+      flex-direction: row;
+      align-items: center;
+    }
+    .hwio-bd-node {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      justify-content: center;
+      align-self: center;
+      min-width: min-content;
+      min-height: 8.5rem;
+    }
+    /* The frame holds --hwio-bd-inside nodes, the wires between them (--hwio-bd-gap each) and its own padding and border
+       (2.25rem), so its basis carries those and every node gets the same share of the free space. Its label takes
+       1.25rem more above the nodes than the padding below them; the same margin under the frame puts its nodes on the
+       axis of the ones outside, and the row gives that margin back to the ground. */
+    .hwio-bd-frame {
+      --hwio-bd-inside: 1;
+      flex: var(--hwio-bd-inside) 1 calc((var(--hwio-bd-inside) - 1) * var(--hwio-bd-gap) + 2.25rem);
+      min-width: min-content;
+      margin-bottom: 1.25rem;
+      padding: 2.25rem 1rem 1rem;
+    }
+    .hwio-bd > .hwio-bd-row { margin-bottom: -1.25rem; }
+    .hwio-bd-frame[data-inside='2'] { --hwio-bd-inside: 2; }
+    .hwio-bd-frame[data-inside='3'] { --hwio-bd-inside: 3; }
+    .hwio-bd-frame[data-inside='4'] { --hwio-bd-inside: 4; }
+    .hwio-bd-frame[data-inside='5'] { --hwio-bd-inside: 5; }
+    /* The nodes of the frame are one row of equal boxes, whatever their texts. */
+    .hwio-bd-frame .hwio-bd-node {
+      align-self: stretch;
+    }
+    .hwio-bd-wire {
+      flex: 0 1 var(--hwio-bd-gap);
+      flex-direction: column;
+      align-self: center;
+      align-items: center;
+      /* The label stands 6 px above the wire, one line or two. */
+      justify-content: flex-end;
+      min-width: min-content;
+      height: 4.5rem;
+      min-height: 0;
+      padding: 0 0 2.625rem;
+    }
+    .hwio-bd-wire::before {
+      left: 0;
+      right: 0.5rem;
+      top: 50%;
+      bottom: auto;
+      border-top: 1px solid var(--hwio-text-secondary, currentColor);
+      border-left: 0;
+    }
+    .hwio-bd-wire::after {
+      left: auto;
+      right: 0;
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+      border-top: 4.5px solid transparent;
+      border-right: 0;
+      border-bottom: 4.5px solid transparent;
+      border-left: 8px solid var(--hwio-text-secondary, currentColor);
+    }
+    .hwio-bd-pad {
+      left: 0;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .hwio-bd-label {
+      min-width: 5rem;
+      padding-inline: 0.25rem;
+      text-align: center;
+    }
+  }
+  @container (57rem <= width < 70rem) {
+    .hwio-bd-row {
+      --hwio-bd-gap: 5rem;
+    }
+    .hwio-bd-many .hwio-bd-node {
+      padding-inline: 0.5rem;
+    }
+  }
+</style>

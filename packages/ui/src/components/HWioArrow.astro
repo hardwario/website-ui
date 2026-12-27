@@ -1,0 +1,10 @@
+---
+/**
+ * The arrow of a call to action: 16 px, a bold stroke with round ends, in the text's colour. It moves 3 px on hover
+ * and keyboard focus of the link or button around it (.hwio-arrow; not under reduced motion). HWioButton draws it with
+ * `arrow`; a site uses it directly on a link or a button of its own. Decorative: the label says where the link goes.
+ */
+interface Props { class?: string }
+const { class: className = '' } = Astro.props;
+---
+<svg class:list={['hwio-arrow size-4 shrink-0', className]} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>

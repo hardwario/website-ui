@@ -5,18 +5,19 @@
  * after one. `tone="bar"` sets it on the footer's Navy closing bar (owner, 2026-11-28): the names in the bar's own
  * text colour at full strength and Semibold (`text-current` keeps a site's own footer link colours off the bar), the
  * label at 80 % (White on Navy is 11.6:1, at 80 % 7.9:1), an underline on hover instead of a colour change.
+ * Below 640 px each name is a touch target 44 px high.
  */
 interface Props { items: { key: string; label: string; href: string }[]; label: string; tone?: 'neutral' | 'bar'; class?: string }
 const { items, label, tone = 'neutral', class: className = '' } = Astro.props;
 const LABEL = { neutral: 'opacity-70', bar: 'opacity-80' } as const;
 const DOT = { neutral: 'opacity-50', bar: 'opacity-60' } as const;
 const LINK = {
-  neutral: 'text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]',
-  bar: 'font-semibold text-current underline-offset-4 hover:underline',
+  neutral: 'max-sm:py-3 text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]',
+  bar: 'max-sm:py-3 font-semibold text-current underline-offset-4 hover:underline',
 } as const;
 ---
 {items.length > 0 && (
-  <nav class:list={['flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 text-sm sm:gap-x-3', className]} aria-label={label}>
+  <nav class:list={['flex flex-wrap items-baseline justify-center gap-x-4 text-sm sm:gap-x-3 sm:gap-y-1', className]} aria-label={label}>
     <span class:list={['w-full text-center sm:w-auto sm:text-left', LABEL[tone]]}>{label}:</span>
     {items.map((site, i) => (
       <>

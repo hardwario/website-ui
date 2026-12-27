@@ -1,0 +1,32 @@
+---
+import HWioBlockDiagram from '@hubpav/hwio-ui/components/HWioBlockDiagram.astro';
+import HWioNobr from '@hubpav/hwio-ui/components/HWioNobr.astro';
+---
+<section class="bg-base-100 py-12" aria-labelledby="diagram-heading">
+  <div class="container space-y-10">
+    <h2 id="diagram-heading">How the data gets to you</h2>
+    <HWioBlockDiagram
+      nodes={[{ title: 'Your meters', sub: 'wM-Bus, 868 MHz' }, { title: 'CHESTER wM-Bus', sub: 'Collects the readings of a whole building' }, { title: 'HARDWARIO Cloud', sub: 'Decrypts and checks each reading' }, { title: 'Your billing system', sub: 'REST API or webhook' }]}
+      wires={['wM-Bus', 'NB-IoT', 'JSON']}
+      provided={[1, 2]}
+      providedLabel="HARDWARIO"
+      caption="One collector reads several hundred meters."
+    />
+    <HWioBlockDiagram
+      nodes={[{ title: 'Čidla v kotelně', sub: 'Teplota a tlak' }, { title: 'Regulátor' }, { title: 'Brána', sub: 'LTE-M' }, { title: 'Cloud' }, { title: 'Dispečink', sub: 'Dálkové řízení' }]}
+      wires={['RS-485', 'Modbus', 'LTE-M', 'HTTPS']}
+      provided={[1, 3]}
+      providedLabel="HARDWARIO"
+    />
+    <div class="max-w-[44rem]">
+      <HWioBlockDiagram nodes={[{ title: 'STICKER', sub: 'In the fridge' }, { title: 'EMBER' }, { title: 'Your cloud', external: true }]} wires={['LoRaWAN', 'MQTT']} provided={[0, 1]} providedLabel="HARDWARIO" narrow />
+    </div>
+    <p class="max-w-[17rem]"><HWioNobr text="Readings travel over LTE-M or NB-IoT, whichever the site has." /></p>
+    <p><a href="#diagram-heading" class="inline-block font-bold">See the wiring <span aria-hidden="true" class="hwio-arrow">→</span></a></p>
+    <div class="relative rounded-2xl border border-base-300 p-8" data-catalog-cover>
+      <h3>One link covers its card</h3>
+      <p class="hwio-muted mt-2">A click anywhere in the frame follows the link.</p>
+      <a href="#diagram-heading" class="hwio-link-cover mt-4 inline-block font-bold">Read the guide <span aria-hidden="true" class="hwio-arrow">→</span></a>
+    </div>
+  </div>
+</section>
