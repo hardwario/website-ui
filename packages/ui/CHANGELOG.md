@@ -1,5 +1,41 @@
 # @hubpav/hwio-ui
 
+## 0.24.0
+
+### Minor Changes
+
+- 9124536: The parts the sites had copied come home, and the measures of buttons, forms and frames are exact.
+
+  - **Block diagram.** `HWioBlockDiagram`, until now two copies that had drifted apart (www and the `.report` sites). In a row every box and every wire stands on one axis; before, the ones inside the gradient frame hung 10 px lower than the ones outside. A node can be someone else's part (`external`, a dashed frame).
+  - **Isometric scenes.** `HWioIsoScene` turns the Blue process paths Sky in the dark theme, can keep its drawing in a file that is fetched from 1 024 px only (`file`), and stands on a Panel section (`ground="panel"`). `hwioIsoDarkCss()` in `@hubpav/hwio-ui/html` writes the rules of a scene whose objects change colour. A scene already in view at load now really builds itself: its later parts were never hidden first.
+  - **Arrow.** `HWioArrow`, the bold arrow www and Studio drew by hand; `HWioButton` uses it instead of a long thin one.
+  - **Scroll reveal.** The HARDWARIO themes reveal in 300 ms over 16 px, the values every site had set for itself (`--hwio-motion-reveal`, `--hwio-motion-reveal-travel`).
+  - **Buttons.** Small ones are 40 px high and large ones 48 px, whole pixels as the web layer asks (38.4 and 57.6 px before, with soft edges on an ordinary screen).
+  - **Forms.** A form fills its card, and the message field takes the free height instead of an empty strip under the button. A checkbox is a square with a 4 px corner, no longer a circle that reads as a radio button.
+  - **Card frames** are a Hairline; on a Panel section the frame was invisible.
+  - **Header.** A mega item can mark the section the page belongs to (`current`), and the current item answers the pointer like its neighbours.
+  - **Fingers.** On a phone the theme toggle and each site name of the closing bar take a touch 44 px high or more.
+  - **Links.** A link that ends with the arrow (`.hwio-arrow`) takes a touch 44 px high on a phone, too. `.hwio-link-cover` stretches one link over its card.
+  - **Form fields.** `HWioFormField` and the fields of `HWioHubSpotForm` take a `hint` under the label (read with the field) and a `maxlength`.
+  - **Text.** `HWioNobr` keeps "NB-IoT" and other short hyphenated terms on one line; two sites each had their own. The labels of `HWioBlockDiagram` use it.
+  - **Contact section.** The left column is a flex column from 1 024 px, so a drawing in the `aside` slot stands at its foot (`lg:mt-auto`).
+  - **Scroll lock.** `@hubpav/hwio-web-runtime/lock` is exported for a site's own dialog.
+
+- 54f3399: `hwioUi()` ties what belongs together with no-break spaces in the built pages: a one-letter word and the next one in Czech, Slovak and Polish, a number and its unit, and the groups of a long number, in every language. Copy, content files and articles stay in plain spaces; code, scripts, titles, selects and SVG are never touched. `typography: false` turns it off; the dev server shows the spaces as written.
+- ed7a826: White type on a photograph reads whatever its length, and a wrapped link keeps its arrow or icon.
+
+  - **Scrim.** `.hwio-photo-words` replaces `.hwio-scrim` (removed; one site used it). The scrim belongs to the block of words and grows with it: a long title on a phone climbed out of the fixed gradient onto a light sky (2.3:1 measured on German cards). The three points of the guidelines' scrim stay; under the first line the black is 60 %, so White reaches 4.5:1 even on a white photograph.
+  - `HWioStoryCard` uses it. A `.hwio-link-cover` link inside the words covers the whole photograph, not only the words.
+  - **Footer.** The icon of an external link follows the last word of its label. In a label of two lines (German "Allgemeine Geschäftsbedingungen") it stood alone at the far edge of the column.
+  - **Arrow.** `.hwio-arrow` moves by its offset instead of a transform and is plain inline text, so a no-break space before a "→" really ties it to its label (browsers may break before an inline-block even after a no-break space). Write `label&nbsp;<span class="hwio-arrow">→</span>`.
+
+### Patch Changes
+
+- Updated dependencies [9124536]
+  - @hubpav/hwio-brand@0.24.0
+  - @hubpav/hwio-web-runtime@0.24.0
+  - @hubpav/hwio-web-worker@0.24.0
+
 ## 0.23.1
 
 ### Patch Changes
