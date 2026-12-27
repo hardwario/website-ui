@@ -49,7 +49,9 @@ export function guidelineVars(b = brand, scheme = 'light') {
   vars['--hwio-motion-fast'] = b.motion.fast;
   vars['--hwio-motion-base'] = b.motion.base;
   vars['--hwio-motion-slow'] = b.motion.slow;
-  vars['--hwio-motion-reveal'] = b.motion.slow;
+  // Scroll reveal: 300 ms and a 16 px settle, as the owner approved it for www on 2026-10-30.
+  vars['--hwio-motion-reveal'] = b.motion.reveal;
+  vars['--hwio-motion-reveal-travel'] = b.motion.revealTravel;
   vars['--hwio-product-glow'] = productGlow(b, scheme);
   return vars;
 }

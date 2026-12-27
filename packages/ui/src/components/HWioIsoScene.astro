@@ -9,24 +9,33 @@
  * settle in drawing order, then each `.iso-trace` draws from pad to pad and the `.iso-radio` links fade
  * in. Without JavaScript or under reduced motion it shows complete. `animate={false}` keeps it still.
  *
- * Dark theme: the kit's -dark-theme.svg is the same drawing with the plate neutrals and the link colours
- * swapped (verified byte for byte on 2026-10-30), so one inlined copy and the swaps below render both.
- * A drawing outside the kit's palette keeps its colours in dark mode.
+ * Dark theme: the kit's -dark-theme.svg is the same drawing in other colours, so one inlined copy renders both. The
+ * swaps every scene shares are below: the plate neutrals and the links (Blue process paths turn Sky). A scene whose
+ * objects change colour too gets its own rules from hwioIsoDarkCss() (@hubpav/hwio-ui/html), rendered by the site.
+ *
+ * `file` keeps the drawing out of the HTML, for a frame that is hidden below 1 024 px: the page carries the empty
+ * <svg> in its final size, and the runtime fetches the parts from that URL (the same SVG, `?url`) from 1 024 px, so a
+ * phone never downloads a drawing it does not show.
  */
 interface Props {
   svg: string;
   label: string;
   animate?: boolean;
+  /** URL of the same SVG: its parts are fetched from 1 024 px instead of standing in the HTML. */
+  file?: string;
+  /** The section it stands on. On a Panel section the plate's top is White in the light theme, or it would vanish. */
+  ground?: 'base' | 'panel';
   class?: string;
 }
-const { svg, label, animate = true, class: className = '' } = Astro.props;
+const { svg, label, animate = true, file, ground = 'base', class: className = '' } = Astro.props;
 const escapeAttr = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const markup = svg
+const scene = svg
   .replace(/^\s*<\?xml[^>]*>\s*/, '')
   .replace(/<svg\b([^>]*?)\sdata-theme="[^"]*"/, '<svg$1')
   .replace(/<svg\b/, `<svg role="img" aria-label="${escapeAttr(label)}"`);
+const markup = file ? scene.replace(/(<svg\b[^>]*>)[\s\S]*(<\/svg>)/, '$1$2') : scene;
 ---
-<div class:list={['hwio-iso-frame', className]} data-hwio-iso={animate ? 'true' : undefined} set:html={markup} />
+<div class:list={['hwio-iso-frame', ground === 'panel' && 'hwio-iso-on-panel', className]} data-hwio-iso={animate ? 'true' : undefined} data-hwio-iso-src={file} set:html={markup} />
 <style is:global>
   .hwio-iso-frame svg {
     display: block;
@@ -35,7 +44,7 @@ const markup = svg
     overflow: visible;
   }
 
-  /* Dark theme: the kit's -dark-theme.svg colours (plate neutrals, link Red and Gray). */
+  /* Dark theme: the kit's -dark-theme.svg colours (plate neutrals, link Blue, Red and Gray, the Green of a pass). */
   [data-theme$='-dark'] .hwio-iso-frame [fill='#dcdcdc'] { fill: #1d1d26; }
   [data-theme$='-dark'] .hwio-iso-frame [stroke='#dcdcdc'] { stroke: #1d1d26; }
   [data-theme$='-dark'] .hwio-iso-frame [fill='#dddddd'] { fill: #1e1e27; }
@@ -53,10 +62,17 @@ const markup = svg
   [data-theme$='-dark'] .hwio-iso-frame [fill='#e8e8e8'] { fill: #252532; }
   [data-theme$='-dark'] .hwio-iso-frame [stroke='#e8e8e8'] { stroke: #252532; }
   [data-theme$='-dark'] .hwio-iso-frame [fill='#f7f7f7'] { fill: #2e2e3a; }
+  [data-theme$='-dark'] .hwio-iso-frame .iso-link [fill='#016ad4'] { fill: #009cfa; }
+  [data-theme$='-dark'] .hwio-iso-frame .iso-link [stroke='#016ad4'] { stroke: #009cfa; }
   [data-theme$='-dark'] .hwio-iso-frame .iso-link [fill='#e30427'] { fill: #f43f5e; }
   [data-theme$='-dark'] .hwio-iso-frame .iso-link [stroke='#e30427'] { stroke: #f43f5e; }
   [data-theme$='-dark'] .hwio-iso-frame .iso-link [fill='#6b6a6a'] { fill: #8c8b8b; }
   [data-theme$='-dark'] .hwio-iso-frame .iso-link [stroke='#6b6a6a'] { stroke: #8c8b8b; }
+  [data-theme$='-dark'] .hwio-iso-frame [stroke='#2e7d4f'] { stroke: #34c47a; }
+
+  /* On a Panel section: a White plate, as the cards beside it; its edges keep their tones. The dark plate already
+     differs from its ground. */
+  :root:not([data-theme$='-dark']) .hwio-iso-on-panel .iso-ground [fill='#f7f7f7'] { fill: #ffffff; }
 
   /* Build states, set by the runtime only when motion is allowed (no JavaScript: the full scene). */
   .hwio-iso-anim .iso-object {

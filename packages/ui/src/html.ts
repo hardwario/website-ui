@@ -32,3 +32,27 @@ export function hwioHtmlAttrs(o: HWioHtmlOptions): Record<string, string> {
   }
   return attrs;
 }
+
+/**
+ * The dark-theme rules of an isometric scene that brings its own -dark-theme.svg. The two files are the same drawing
+ * in other colours, so walking both in step gives each part's swaps, as rules scoped to the part's id. A site renders
+ * them beside HWioIsoScene, for a scene whose objects change colour (HWioIsoScene swaps the plate and the links itself):
+ *   <HWioIsoScene svg={light} label={label} /><style is:inline set:html={hwioIsoDarkCss(light, dark)} />
+ */
+export function hwioIsoDarkCss(light: string, dark: string): string {
+  const token = /<g id="([^"]+)" class="[^"]*"|\b(fill|stroke)="([^"]+)"/g;
+  const from = [...light.matchAll(token)];
+  const to = [...dark.matchAll(token)];
+  if (from.length !== to.length) throw new Error('hwioIsoDarkCss: the light and the dark file differ in structure');
+  const rules = new Map<string, string>();
+  let part = '';
+  from.forEach((match, i) => {
+    if (match[1]) {
+      part = match[1];
+      return;
+    }
+    const [attr, before, after] = [match[2], match[3], to[i][3]];
+    if (before !== after) rules.set(`[data-theme$='-dark'] #${part} [${attr}='${before}']`, `${attr}: ${after};`);
+  });
+  return [...rules].map(([selector, declaration]) => `${selector} { ${declaration} }`).join('\n');
+}

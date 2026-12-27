@@ -122,6 +122,13 @@ html.fonts-failed [data-theme] {
       }
     }
   }
+  /* A card's frame is a Hairline (Brand Guidelines chapter 05). DaisyUI draws it in the Panel gray, which vanishes on
+     a Panel section and hardly shows on White. In its own layer, so a border utility on a card still wins. */
+  .card-border {
+    @layer daisyui.l1.l2 {
+      border-color: var(--color-base-300);
+    }
+  }
 }
 
 @layer components {
@@ -400,12 +407,12 @@ html.fonts-failed [data-theme] {
   /* Scroll reveal, fail-safe (owner, 2026-10-30): content waiting for its reveal hides only once the
      reveal runtime has started (html.hwio-reveal-on, set by @hubpav/hwio-web-runtime/reveal). Without
      JavaScript, before the runtime runs, or if it never loads, everything shows. Hiding is instant;
-     revealing fades in and settles once (web layer: ease-out, 400 ms at most, 24 px travel). A page
+     revealing fades in and settles once (HARDWARIO themes: ease-out, 300 ms, 16 px). A page
      can calm it with --hwio-reveal-duration and --hwio-reveal-travel. Stagger siblings with
      data-hwio-reveal-delay="<ms>" (the runtime applies it). */
   html.hwio-reveal-on [data-hwio-reveal]:not([data-hwio-revealed]) {
     opacity: 0;
-    transform: translateY(var(--hwio-reveal-travel, 24px));
+    transform: translateY(var(--hwio-reveal-travel, var(--hwio-motion-reveal-travel, 24px)));
   }
   [data-hwio-reveal][data-hwio-revealed] {
     opacity: 1;
@@ -432,14 +439,35 @@ html.fonts-failed [data-theme] {
     animation: hwio-enter var(--hwio-motion-base, 300ms) var(--hwio-motion-easing, ease-out) 120ms both;
   }
 
-  /* The arrow of a call to action moves 3 px on hover and keyboard focus (HWioButton's arrow carries
-     it; a site marks its own arrow glyph with .hwio-arrow). */
+  /* The arrow of a call to action moves 3 px on hover and keyboard focus (HWioArrow and HWioButton's arrow
+     carry it; a site marks an arrow in its text, a "→", with .hwio-arrow). */
   .hwio-arrow {
     display: inline-block;
     transition: transform var(--hwio-motion-fast, 200ms) var(--hwio-motion-easing, ease-out);
   }
   :is(a, button):is(:hover, :focus-visible) .hwio-arrow {
     transform: translateX(3px);
+  }
+  /* One link covers its card: the area of .hwio-link-cover stretches over the nearest positioned ancestor. */
+  .hwio-link-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  /* A link that ends with the arrow stands on its own line, one text line tall: on a touch screen its area grows to
+     44 px (Brand Guidelines, chapter 12) without moving anything. Buttons and cards are tall enough. */
+  @media (pointer: coarse) {
+    a:not(.btn, .hwio-card-link, .hwio-link-cover):has(> .hwio-arrow) { position: relative; }
+    a:not(.btn, .hwio-card-link, .hwio-link-cover):has(> .hwio-arrow)::after {
+      content: '';
+      position: absolute;
+      inset-inline: -0.25rem;
+      top: 50%;
+      height: max(100%, 2.75rem);
+      translate: 0 -50%;
+    }
   }
 
   /* Count-up: reserve the width of the final value so the layout never jumps. */
@@ -636,7 +664,9 @@ html.fonts-failed [data-theme] {
 
 /* Brand overrides of DaisyUI defaults. Unlayered on purpose: DaisyUI lives in the utilities layer
    and would otherwise win. 15 px sentence-case buttons (Bold on the HARDWARIO themes, 600 on er3o),
-   48 px tall, 8 px radius, 28 px padding on large buttons at the same height; card padding 32 px. */
+   48 px tall, 8 px radius, 28 px padding on large buttons at the same height; small buttons 40 px; card padding
+   32 px. The heights are whole pixels: DaisyUI's steps of the 4.8 px field size gave 38.4 and 57.6 px, whose edges
+   fall between two pixels of an ordinary screen and look soft. */
 .btn {
   --fontsize: var(--hwio-type-button-size, 0.9375rem);
   font-weight: var(--hwio-type-button-weight, 600);
@@ -650,8 +680,8 @@ html.fonts-failed [data-theme] {
     text-transform: var(--hwio-type-button-case, none);
   }
 }
-.btn-sm { --fontsize: 0.875rem; padding-inline: 1rem; }
-.btn-lg { --fontsize: 0.9375rem; padding-inline: 1.75rem; }
+.btn-sm { --size: 2.5rem; --fontsize: 0.875rem; padding-inline: 1rem; }
+.btn-lg { --size: 3rem; --fontsize: 0.9375rem; padding-inline: 1.75rem; }
 .btn-square, .btn-circle { padding-inline: 0; }
 .card .card-body { --card-p: 2rem; }
 /* DaisyUI sets .label to 60 % of the text colour, which fails AA at 14 px (4.1:1 on white). R5:
@@ -691,6 +721,10 @@ header .menu.dropdown-content li > *,
   --menu-active-bg: transparent;
   --menu-active-fg: currentColor;
 }
+/* Under the pointer the current item takes the same fill as its neighbours. */
+.menu :where(li) > [aria-current]:not([aria-current='false'], [aria-current=''], .menu-active, .btn):hover {
+  --menu-active-bg: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
 /* HWioHeader small-screen menu (owner, 2026-11-02). One toggle in the bar: the menu and the close icon share
    one grid cell and cross-fade, so the close sits exactly where the hamburger was. The sheet opens under the
    bar (the header is sticky at the top, so top: 100% is the bar's bottom edge), full width, and scrolls
@@ -700,6 +734,16 @@ header .menu.dropdown-content li > *,
    lg:hidden / xl:hidden keeps working. */
 .hwio-menu-toggle {
   position: relative;
+}
+/* The theme toggle is drawn 40 px high; the finger gets 48 px. The area grows by half the gap to the next control at
+   most, so two targets never overlap. */
+.hwio-theme-toggle {
+  position: relative;
+}
+.hwio-theme-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -0.25rem;
 }
 .hwio-menu-toggle > svg {
   position: absolute;
@@ -827,12 +871,48 @@ html.hwio-scroll-lock body {
   padding-block-start: 0;
 }
 .hwio-field > .fieldset-legend {
+  column-gap: 0.25rem;
   margin-block-end: 0;
+}
+.hwio-field-hint {
+  margin-block-end: calc(var(--spacing) * 2);
+  color: var(--hwio-text-secondary, color-mix(in oklab, currentColor 78%, transparent));
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 .input,
 .select,
 .textarea {
   font-size: 1rem;
+}
+/* A checkbox is a square with a 4 px corner. The selector radius of the themes (2rem, for pills and toggles) drew it
+   as a circle, which reads as a radio button. */
+.checkbox {
+  border-radius: 0.25rem;
+}
+/* A form in a card (HWioContactSection, or a site's own .card-body) fills the card. The card is as tall as the column
+   beside it; the free height goes into the message field instead of standing empty under the button. The grid row of
+   the message field is HWioHubSpotForm's; without free height nothing changes. */
+.card-body > .hwio-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.card-body > .hwio-form > .hwio-form-fields {
+  flex: 1;
+}
+/* DaisyUI lets every paragraph of a card grow; the lines around the fields (the consent text) keep their height. */
+.card-body > .hwio-form p {
+  flex-grow: 0;
+}
+.hwio-field:has(> .textarea) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.hwio-field:has(> .hwio-field-hint + .textarea) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.hwio-field > .textarea {
+  height: 100%;
 }
 /* Success panel (see .hwio-form-done above). Unlayered, so the state wins over a display utility on a child of a
    site's own form markup; and the again button's padding wins over the .btn override above. */

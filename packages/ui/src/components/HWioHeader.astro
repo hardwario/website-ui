@@ -28,7 +28,10 @@ import HWioLanguageSwitcher from './HWioLanguageSwitcher.astro';
 import HWioThemeToggle from './HWioThemeToggle.astro';
 
 interface NavItem extends HWioLinkItem {
-  /** Key of the `mega:<key>` slot; the item becomes a button that opens the panel (hover, click, keyboard). */
+  /**
+   * Key of the `mega:<key>` slot; the item becomes a button that opens the panel (hover, click, keyboard). With
+   * `current` it marks the section the page belongs to (aria-current="true"), in the same label colour and bar.
+   */
   mega?: string;
   /** Links listed under the item in the small-screen menu (the panel is desktop-only); a description renders as a second, muted line. */
   children?: (HWioLinkItem & { description?: string })[];
@@ -68,7 +71,7 @@ const linkAttrs = (item: HWioLinkItem) => (item.external ? { target: '_blank', r
         {nav.map((item) => (
           <li class:list={[item.current && 'hwio-nav-current']}>
             {item.mega ? (
-              <button type="button" class="hwio-weight-nav px-3 text-[15px] text-base-content/80 hover:text-[var(--hwio-nav-hover,var(--color-accent))]" data-hwio-mega-trigger={item.mega} aria-expanded="false" aria-haspopup="true" aria-controls={`${id}-mega-${item.mega}`}>
+              <button type="button" class="hwio-weight-nav px-3 text-[15px] text-base-content/80 hover:text-[var(--hwio-nav-hover,var(--color-accent))] aria-[current=true]:text-[var(--hwio-nav-active,var(--color-primary))]" aria-current={item.current ? 'true' : undefined} data-hwio-mega-trigger={item.mega} aria-expanded="false" aria-haspopup="true" aria-controls={`${id}-mega-${item.mega}`}>
                 {item.label}
                 <HWioIcon name="chevron-down" size="sm" class="opacity-50 transition-transform duration-200" />
               </button>

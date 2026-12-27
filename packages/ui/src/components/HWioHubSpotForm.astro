@@ -28,7 +28,20 @@ interface Props {
   class?: string;
 }
 const { form, fields, labels, locale, turnstileSiteKey, layout = 'grid', class: className = '' } = Astro.props;
-const LAYOUT = { grid: 'grid grid-cols-1 gap-4 md:grid-cols-2', inline: 'flex flex-col gap-3 sm:flex-row sm:items-end' } as const;
+const LAYOUT = { grid: 'hwio-form-fields grid grid-cols-1 gap-4 md:grid-cols-2', inline: 'flex flex-col gap-3 sm:flex-row sm:items-end' } as const;
+// The two-column row of the (first) message field: the one that takes the free height of a card taller than the form.
+const MESSAGE_ROW = ['', 'md:grid-rows-[1fr]', 'md:grid-rows-[auto_1fr]', 'md:grid-rows-[auto_auto_1fr]', 'md:grid-rows-[auto_auto_auto_1fr]', 'md:grid-rows-[auto_auto_auto_auto_1fr]', 'md:grid-rows-[auto_auto_auto_auto_auto_1fr]', 'md:grid-rows-[auto_auto_auto_auto_auto_auto_1fr]'] as const;
+let row = 0;
+let column = 2;
+let messageRow = 0;
+for (const field of fields) {
+  if (field.type === 'hidden') continue;
+  const span = field.half ? 1 : 2;
+  if (column + span > 2) { row += 1; column = 0; }
+  column += span;
+  if (field.type === 'textarea' && !messageRow) messageRow = row;
+}
+const fill = layout === 'grid' ? (MESSAGE_ROW[messageRow] ?? '') : '';
 ---
 <form
   class:list={['hwio-form', className]}
@@ -50,7 +63,7 @@ const LAYOUT = { grid: 'grid grid-cols-1 gap-4 md:grid-cols-2', inline: 'flex fl
   data-hs-success-title={labels.successTitle}
   data-hs-again-label={labels.again}
 >
-  <div class={LAYOUT[layout]}>
+  <div class:list={[LAYOUT[layout], fill]}>
     {fields.map((field) => <HWioFormField field={field} scope={form.key} />)}
     {layout === 'inline' && <button type="submit" class="btn btn-primary">{labels.submit}</button>}
   </div>

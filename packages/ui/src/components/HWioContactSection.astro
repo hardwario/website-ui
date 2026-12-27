@@ -1,5 +1,9 @@
 ---
-/** Contact block: copy and a contact person on the left, the HubSpot form on the right. */
+/**
+ * Contact block: copy and a contact person on the left, the HubSpot form on the right. The card is as tall as the
+ * column beside it, and a grid form fills it: its message field takes the free height (see .hwio-form in styles.css).
+ * The left column is a flex column from lg, so a drawing in the `aside` slot stands at its foot with `lg:mt-auto`.
+ */
 import type { HWioTone } from '../types';
 import HWioIcon from './HWioIcon.astro';
 import HWioSection from './HWioSection.astro';
@@ -17,7 +21,7 @@ const { id = 'contact', eyebrow, title, lead, person, tone = 'alt', class: class
 ---
 <HWioSection id={id} tone={tone} class={className}>
   <div class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-    <div>
+    <div class="lg:flex lg:flex-col">
       <HWioSectionHeader eyebrow={eyebrow} title={title} lead={lead} align="left" />
       {person && (
         <div class="mt-8 flex items-center gap-4">

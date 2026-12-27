@@ -67,7 +67,8 @@
   --hwio-motion-base: 300ms;
   --hwio-motion-easing: ease-out;
   --hwio-motion-fast: 200ms;
-  --hwio-motion-reveal: 400ms;
+  --hwio-motion-reveal: 300ms;
+  --hwio-motion-reveal-travel: 16px;
   --hwio-motion-slow: 400ms;
   --hwio-nav-active: initial;
   --hwio-nav-hover: #009cfa;

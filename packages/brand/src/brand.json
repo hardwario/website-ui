@@ -539,7 +539,9 @@
     "easing": "ease-out",
     "fast": "200ms",
     "base": "300ms",
-    "slow": "400ms"
+    "slow": "400ms",
+    "reveal": "300ms",
+    "revealTravel": "16px"
   },
   "icons": {
     "$comment": "Chapter 05, Icons: Lucide only, outline on a 24 px grid with a 2 px stroke, one colour, Navy; White on dark grounds; 16, 24 or 32 px on screen; they label, never decorate. HWioIcon still draws Heroicons outlines: swapping the glyphs changes www.enerooo.com too, so it follows with PLAN 4.4 or 4.7.",

@@ -13,6 +13,7 @@ export const FIXTURES = [
   { slug: 'pricing', title: 'HWioPricingTiers', file: 'Pricing' },
   { slug: 'stories', title: 'HWioStoryCard + HWioApplicationTile', file: 'Stories' },
   { slug: 'cutouts', title: 'HWioCutout + HWioPhoto', file: 'Cutouts' },
+  { slug: 'diagram', title: 'HWioBlockDiagram', file: 'Diagram' },
   { slug: 'menu', title: 'HWioMegaLinks', file: 'Menu' },
   { slug: 'motion', title: 'HWioReveal + HWioIsoScene + arrow nudge', file: 'Motion' },
   { slug: 'faq', title: 'HWioFaq', file: 'Faq' },

@@ -53,4 +53,7 @@ export interface HWioFieldDef {
   half?: boolean;
   value?: string;
   rows?: number;
+  maxlength?: number;
+  /** What to write, under the label and tied to the field for screen readers. */
+  hint?: string;
 }

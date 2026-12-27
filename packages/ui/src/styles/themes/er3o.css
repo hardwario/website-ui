@@ -68,6 +68,7 @@
   --hwio-motion-easing: initial;
   --hwio-motion-fast: initial;
   --hwio-motion-reveal: initial;
+  --hwio-motion-reveal-travel: initial;
   --hwio-motion-slow: initial;
   --hwio-nav-active: #296EA7;
   --hwio-nav-hover: #296EA7;

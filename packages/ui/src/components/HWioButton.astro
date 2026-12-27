@@ -1,11 +1,12 @@
 ---
 import type { HWioTrack } from '../types';
+import HWioArrow from './HWioArrow.astro';
 import HWioIcon from './HWioIcon.astro';
 /**
  * Link or button on DaisyUI `btn`. Labels are slot content (sites own their copy; owner rule:
  * imperative verb, no article). `track` writes the measurement attributes data-track / data-track-location.
  * `arrow` (the page's primary call to action only) adds an arrow that nudges 3 px on hover and focus
- * (.hwio-arrow; no nudge under reduced motion). An external link shows the external glyph after the label
+ * (HWioArrow; no nudge under reduced motion). An external link shows the external glyph after the label
  * unless `externalIcon={false}` (HWioHeader's icon-only CTAs place it beside the label themselves); the
  * glyph takes the arrow's place, so a link that opens a new tab always says so.
  */
@@ -39,12 +40,12 @@ const showExternal = external && externalIcon;
 {href ? (
   <a href={href} class:list={classes} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} {...trackAttrs} {...rest}>
     <slot />
-    {arrow && !showExternal && <HWioIcon name="arrow-right" size="sm" class="hwio-arrow" />}
+    {arrow && !showExternal && <HWioArrow />}
     {showExternal && <HWioIcon name="external" size="sm" />}
   </a>
 ) : (
   <button type={type} class:list={classes} {...trackAttrs} {...rest}>
     <slot />
-    {arrow && <HWioIcon name="arrow-right" size="sm" class="hwio-arrow" />}
+    {arrow && <HWioArrow />}
   </button>
 )}

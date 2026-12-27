@@ -1,0 +1,13 @@
+---
+/**
+ * Running text whose short hyphenated terms (LTE-M, NB-IoT, Wi-Fi, 1-Wire, RS-485) never break at the hyphen: a line
+ * that ends in "LTE-" reads as a broken word. A compound longer than `max` characters may still wrap.
+ */
+interface Props {
+  text: string;
+  max?: number;
+}
+const { text, max = 14 } = Astro.props;
+const parts = text.split(/([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+)/u);
+---
+{parts.map((part, i) => (i % 2 === 1 && part.length <= max ? <span class="whitespace-nowrap">{part}</span> : part))}

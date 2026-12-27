@@ -29,6 +29,7 @@
     "./nav": "./dist/nav.js",
     "./dropdown": "./dist/dropdown.js",
     "./popup": "./dist/popup.js",
+    "./lock": "./dist/lock.js",
     "./iso": "./dist/iso.js",
     "./accordion": "./dist/accordion.js",
     "./inline": "./dist/inline.js",
