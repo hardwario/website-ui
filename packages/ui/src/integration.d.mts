@@ -13,5 +13,11 @@ export interface HWioUiOptions {
    * carry no rules for components they never render. 'all': scan every component.
    */
   componentCss?: 'used' | 'all';
+  /**
+   * No-break spaces in the built pages: after one-letter words (cs, sk, pl), before units and inside grouped
+   * numbers. Default true; code, scripts, titles and form options are never touched. The dev server shows the
+   * spaces as written.
+   */
+  typography?: boolean;
 }
 export function hwioUi(options?: HWioUiOptions): AstroIntegration;
