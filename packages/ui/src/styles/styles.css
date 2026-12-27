@@ -439,14 +439,17 @@ html.fonts-failed [data-theme] {
     animation: hwio-enter var(--hwio-motion-base, 300ms) var(--hwio-motion-easing, ease-out) 120ms both;
   }
 
-  /* The arrow of a call to action moves 3 px on hover and keyboard focus (HWioArrow and HWioButton's arrow
-     carry it; a site marks an arrow in its text, a "→", with .hwio-arrow). */
+  /* The arrow of a call to action moves 3 px on hover and keyboard focus (HWioArrow and HWioButton's arrow carry it; a
+     site marks an arrow in its text, a "→", with .hwio-arrow and writes a no-break space before it). It moves by its
+     offset, not by a transform: a transform needs an inline-block, and every browser may break the line before one,
+     no-break space or not, so a German label left its arrow alone on the next line. */
   .hwio-arrow {
-    display: inline-block;
-    transition: transform var(--hwio-motion-fast, 200ms) var(--hwio-motion-easing, ease-out);
+    position: relative;
+    inset-inline-start: 0;
+    transition: inset-inline-start var(--hwio-motion-fast, 200ms) var(--hwio-motion-easing, ease-out);
   }
   :is(a, button):is(:hover, :focus-visible) .hwio-arrow {
-    transform: translateX(3px);
+    inset-inline-start: 3px;
   }
   /* One link covers its card: the area of .hwio-link-cover stretches over the nearest positioned ancestor. */
   .hwio-link-cover::after {
@@ -658,7 +661,7 @@ html.fonts-failed [data-theme] {
     .fonts-ready .hwio-enter > *,
     .fonts-ready .hwio-enter-media { animation: none; }
     .hwio-arrow,
-    :is(a, button):is(:hover, :focus-visible) .hwio-arrow { transition: none; transform: none; }
+    :is(a, button):is(:hover, :focus-visible) .hwio-arrow { transition: none; inset-inline-start: 0; }
   }
 
   /* Paper and "Save as PDF": the whole page is on the sheet at once. Content waiting for its reveal shows (the

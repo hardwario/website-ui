@@ -1010,26 +1010,35 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('the icon of a footer link stays at the end of a label that wraps', async ({ page }) => {
+test('an arrow or an icon never stands alone on the next line', async ({ page }) => {
+  // Every width from a word to the whole label: the mark shares its line with the end of the last word.
+  const orphans = (selector: string, mark: string) => page.locator(selector).first().evaluate((link, sel) => {
+    const el = link.querySelector(sel)!;
+    const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+    let last: Text | undefined;
+    for (let node = walker.nextNode() as Text | null; node && !el.contains(node); node = walker.nextNode() as Text | null) if (node.data.trim()) last = node;
+    const at = last!.data.trimEnd().length - 1;
+    const box = link.parentElement!;
+    const full = link.getBoundingClientRect().width;
+    const lines = new Set<number>();
+    let alone = 0;
+    for (let width = Math.ceil(full) + 4; width > 40; width -= 1) {
+      box.style.width = `${width}px`;
+      const range = document.createRange();
+      range.setStart(last!, at);
+      range.setEnd(last!, at + 1);
+      const letter = range.getBoundingClientRect();
+      const box2 = el.getBoundingClientRect();
+      lines.add(Math.round(link.getBoundingClientRect().height));
+      if (box2.top >= letter.bottom - 2) alone += 1;
+    }
+    return { alone, wrapped: lines.size > 1 };
+  }, mark);
   await page.goto('/hwio/');
-  const link = page.locator('[data-hwio-footer] ul a:has(svg)').first();
-  const line = () => link.evaluate((el) => {
-    const text = document.createRange();
-    text.selectNodeContents(el.firstChild!);
-    const rects = [...text.getClientRects()].filter((r) => r.width > 0);
-    const last = rects.at(-1)!;
-    const icon = el.querySelector('svg')!.getBoundingClientRect();
-    return { lines: new Set(rects.map((r) => Math.round(r.top))).size, gap: icon.left - last.right, off: icon.top + icon.height / 2 - (last.top + last.height / 2) };
-  });
-  const single = await line();
-  await link.evaluate((el) => { el.firstChild!.textContent = `Allgemeine Geschäftsbedingungen und noch ein paar Wörter${'\u00a0'}`; });
-  const wrapped = await line();
-  expect(single.lines).toBe(1);
-  expect(wrapped.lines).toBeGreaterThan(1);
-  for (const { gap, off } of [single, wrapped]) {
-    expect(Math.abs(gap)).toBeLessThan(6);
-    expect(Math.abs(off)).toBeLessThan(2);
-  }
+  await page.evaluate(() => { document.body.style.hyphens = 'manual'; });
+  expect(await orphans('[data-hwio-footer] ul a:has(svg):has-text("Visit Store")', 'svg')).toEqual({ alone: 0, wrapped: true });
+  await page.goto('/hwio/diagram/');
+  expect(await orphans('a:has-text("See the wiring")', '.hwio-arrow')).toEqual({ alone: 0, wrapped: true });
 });
 
 test('every product glow sits inside its own size container', async ({ page }) => {
