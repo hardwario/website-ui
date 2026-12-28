@@ -942,6 +942,14 @@ html.hwio-scroll-lock body {
 .checkbox {
   border-radius: 0.25rem;
 }
+/* A field the visitor missed or filled in wrongly. The browser points at the first one only; this marks every one of
+   them, once the form was sent or the field was left (never on a fresh form), and lets go as soon as the value is
+   right. The line is 2 px instead of 1, so the mark does not depend on the colour alone; the inner pixel is a shadow
+   and moves nothing. */
+:is(.input, .select, .textarea, .checkbox):user-invalid {
+  --input-color: var(--color-error);
+  box-shadow: inset 0 0 0 1px var(--color-error);
+}
 /* A form in a card (HWioContactSection, or a site's own .card-body) fills the card. The card is as tall as the column
    beside it; the free height goes into the message field instead of standing empty under the button. The grid row of
    the message field is HWioHubSpotForm's; without free height nothing changes. */

@@ -643,6 +643,27 @@ test.describe('form errors', () => {
     await form(page).getByRole('button', { name: 'Send request' }).click();
   }
 
+  test('sent too early: every missed field is marked, not only the one the browser points at', async ({ page }) => {
+    const posts = await open(page, 'pass');
+    /** The names of the fields drawn with the error colour as their border. */
+    const marked = () => form(page).evaluate((el) => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--color-error)';
+      el.append(probe);
+      const error = getComputedStyle(probe).color;
+      probe.remove();
+      return [...el.querySelectorAll<HTMLInputElement>('.input, .select, .textarea, .checkbox')].filter((field) => getComputedStyle(field).borderTopColor === error).map((field) => field.name);
+    });
+    const required = await form(page).evaluate((el) => [...el.querySelectorAll<HTMLInputElement>(':is(.input, .select, .textarea, .checkbox):required')].map((field) => field.name));
+    expect(required.length).toBeGreaterThan(1);
+    expect(await marked(), 'a fresh form shows no errors').toEqual([]);
+    await form(page).getByRole('button', { name: 'Send request' }).click();
+    await expect.poll(marked).toEqual(required);
+    await form(page).locator('[name="email"]').fill('ada@example.com');
+    await expect.poll(marked, 'a field put right loses its mark').toEqual(required.filter((name) => name !== 'email'));
+    expect(posts).toEqual([]);
+  });
+
   test('the widget is drawn with appearance interaction-only', async ({ page }) => {
     await open(page, 'pass');
     await form(page).locator('[name="firstName"]').focus();
