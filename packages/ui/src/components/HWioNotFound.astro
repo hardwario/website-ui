@@ -1,12 +1,34 @@
 ---
+/**
+ * The page for a missing address. With `locale` its words come from hwioNotFoundCopy() (en, cs, sk, de, pl) and the
+ * button leads to `homeHref`; with `site` (a key of the sites registry) it lists the other HARDWARIO websites, in the
+ * order of the footer strip, for a visitor who looked on the wrong one.
+ * One page per language: pages/404.astro and pages/[lang]/404.astro. hwioUi() writes them as /404.html and
+ * /<lang>/404.html, and Cloudflare (not_found_handling: 404-page) answers with the nearest one up the directory tree.
+ */
+import { hwioFooterSites, hwioSite } from '@hubpav/hwio-brand';
+import { hwioNotFoundCopy } from '../html';
 import type { HWioCta } from '../types';
 import HWioButton from './HWioButton.astro';
-interface Props { code?: string; title: string; text?: string; cta: HWioCta }
-const { code = '404', title, text, cta } = Astro.props;
+
+interface Props { code?: string; locale?: string; title?: string; text?: string; homeHref?: string; cta?: HWioCta; site?: string }
+const { code = '404', locale = 'en', homeHref = '/', site } = Astro.props;
+const copy = hwioNotFoundCopy(locale);
+const { title = copy.title, text = copy.text, cta = { label: copy.home, href: homeHref } } = Astro.props;
+// www is named by its domain here: "Homepage" beside "Go to homepage" would read as this site's own.
+const others = site ? hwioFooterSites({ self: site, locale }).map((s) => ({ ...s, label: s.key === 'www' ? hwioSite('www').label : s.label })) : [];
 ---
 <section class="container flex min-h-[60vh] flex-col items-center justify-center py-24 text-center">
   <p class="hwio-eyebrow mb-4">{code}</p>
-  <h1>{title}</h1>
+  <h1 class="hwio-hyphenate">{title}</h1>
   {text && <p class="hwio-lead mt-4 max-w-xl">{text}</p>}
   <div class="mt-8"><HWioButton href={cta.href} variant="primary" arrow track={cta.track}>{cta.label}</HWioButton></div>
+  {others.length > 0 && (
+    <nav class="mt-14 text-sm" aria-labelledby="hwio-not-found-sites">
+      <p id="hwio-not-found-sites" class="hwio-muted">{copy.sites}</p>
+      <ul class="mt-2 flex flex-wrap justify-center gap-x-5">
+        {others.map((s) => <li><a href={s.href} class="hwio-text-link hwio-link">{s.label}</a></li>)}
+      </ul>
+    </nav>
+  )}
 </section>

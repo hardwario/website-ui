@@ -56,3 +56,16 @@ export function hwioIsoDarkCss(light: string, dark: string): string {
   });
   return [...rules].map(([selector, declaration]) => `${selector} { ${declaration} }`).join('\n');
 }
+
+/** The words of HWioNotFound, also for the title and description of the page around it. */
+const NOT_FOUND = {
+  en: { title: 'Page not found', text: 'The page you are looking for doesn’t exist or has been moved.', home: 'Go to homepage', sites: 'Looking for one of our other websites?' },
+  cs: { title: 'Stránka nenalezena', text: 'Stránka, kterou hledáte, neexistuje nebo byla přesunuta.', home: 'Přejít na úvodní stránku', sites: 'Hledáte některý z našich dalších webů?' },
+  sk: { title: 'Stránka nenájdená', text: 'Stránka, ktorú hľadáte, neexistuje alebo bola presunutá.', home: 'Prejsť na úvodnú stránku', sites: 'Hľadáte niektorý z našich ďalších webov?' },
+  de: { title: 'Seite nicht gefunden', text: 'Die Seite, die Sie suchen, existiert nicht oder wurde verschoben.', home: 'Zur Startseite', sites: 'Suchen Sie eine unserer anderen Websites?' },
+  pl: { title: 'Nie znaleziono strony', text: 'Ta strona nie istnieje lub została przeniesiona.', home: 'Przejdź na stronę główną', sites: 'A może szukają Państwo którejś z naszych pozostałych stron?' },
+};
+export type HWioNotFoundCopy = (typeof NOT_FOUND)['en'];
+export function hwioNotFoundCopy(locale: string): HWioNotFoundCopy {
+  return NOT_FOUND[locale as keyof typeof NOT_FOUND] ?? NOT_FOUND.en;
+}
