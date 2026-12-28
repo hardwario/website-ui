@@ -48,13 +48,14 @@ const { columns, social = [], branches, legal = [], legalTitle, cookieSettingsLa
 // The icon is set in the text and shares an unbreakable end with the last letters: a label that wraps (DE "Allgemeine
 // Geschäftsbedingungen") keeps it there, and a long last word can still be hyphenated before them. In a flex row the
 // icon stood alone at the far edge of the column.
-const linkClass = 'inline-block text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
+// On a phone each link of a list is a row 40 px high, so a finger meets one link, not three.
+const linkClass = 'inline-block max-md:py-2 text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
 // A branch's map link stands alone under the company name: block-level (as wide as its text), so axe does not read it
 // as a colour-only link inside a run of text (link-in-text-block flagged the Polish footer).
-const branchLinkClass = linkClass.replace('inline-block', 'block w-fit');
+const branchLinkClass = linkClass.replace('inline-block max-md:py-2', 'block w-fit max-md:pb-2');
 const inlineIcon = 'inline-block align-[-0.1375em]';
 const split = (label: string) => { const at = Math.max(label.lastIndexOf(' ') + 1, label.length - 3); return [label.slice(0, at), label.slice(at)] as const; };
-const iconClass = 'text-neutral-content transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
+const iconClass = 'hwio-touch text-neutral-content transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
 const icons = social;
 const hasLegal = legal.length > 0 || Boolean(cookieSettingsLabel);
 // With the brand row the link columns share the full width, one track each from 1024 px; up to three
@@ -83,7 +84,7 @@ const hasSites = Boolean(sites && sites.items.length > 0);
         {/* From 768 px the wrapper dissolves into the grid: logo and icons on row 1, the line across row 2. */}
         <div class="min-w-0 md:contents">
           {/* The logo's clear space (half the symbol's height) is the row's own spacing: 16 to 20 px. */}
-          <a href={brand.href} aria-label={brand.label} class="inline-block md:col-start-1 md:row-start-1 md:justify-self-start">
+          <a href={brand.href} aria-label={brand.label} class="hwio-touch inline-block md:col-start-1 md:row-start-1 md:justify-self-start">
             <img src={logo.src} width={logo.width} height={logo.height} alt="" class="h-8 w-auto md:h-10" loading="lazy" decoding="async" />
           </a>
           {brand.line && <p class="mt-4 max-w-[40ch] text-base text-balance text-neutral-content/80 md:col-span-2 md:row-start-2 md:mt-5 xl:max-w-none">{brand.line}</p>}
@@ -102,7 +103,7 @@ const hasSites = Boolean(sites && sites.items.length > 0);
     {/* Long compound words (DE "Datenschutzerklärung", "Rechtsdokumente") are wider than a column on
         phones and at 1024 px: hyphenate them; words under 10 letters (brand names) stay whole. On a phone the legal
         links, the longest labels, take the whole row when they would stand alone in the last one. */}
-    <div class:list={['grid grid-cols-2 gap-8 hwio-hyphenate md:grid-cols-3', brand ? BRAND_COLS[count] : 'lg:grid-cols-6']}>
+    <div class:list={['grid grid-cols-2 gap-x-8 gap-y-6 hwio-hyphenate md:gap-8 md:grid-cols-3', brand ? BRAND_COLS[count] : 'lg:grid-cols-6']}>
       {!brand && (
         <div class="hidden md:col-span-3 md:flex lg:col-span-1 lg:block">
           <slot name="logo" />
@@ -123,8 +124,8 @@ const hasSites = Boolean(sites && sites.items.length > 0);
       )}
       {columns.map((col) => (
         <div>
-          <p class="hwio-weight-footer-title mb-4">{col.title}</p>
-          <ul class="space-y-1 text-base">
+          <p class="hwio-weight-footer-title mb-2 md:mb-4">{col.title}</p>
+          <ul class="text-base md:space-y-1">
             {col.links.map((l) => (
               <li>
                 <a href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined} class={linkClass} data-track={l.track?.id} data-track-location={l.track?.location ?? 'footer'}>
@@ -137,12 +138,12 @@ const hasSites = Boolean(sites && sites.items.length > 0);
       ))}
       {hasLegal && (
         <div class={count % 2 ? 'max-md:col-span-2' : undefined}>
-          {legalTitle && <p class="hwio-weight-footer-title mb-4">{legalTitle}</p>}
-          <ul class="space-y-1 text-base">
+          {legalTitle && <p class="hwio-weight-footer-title mb-2 md:mb-4">{legalTitle}</p>}
+          <ul class="text-base md:space-y-1">
             {legal.map((l) => (
               <li><a href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined} class={linkClass}>{l.external ? <>{split(l.label)[0]}<span class="whitespace-nowrap">{split(l.label)[1]}&nbsp;<HWioIcon name="download" size="sm" class={inlineIcon} /></span></> : l.label}</a></li>
             ))}
-            {cookieSettingsLabel && <li><button type="button" data-hwio-cookie-settings class="text-left text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]">{cookieSettingsLabel}</button></li>}
+            {cookieSettingsLabel && <li><button type="button" data-hwio-cookie-settings class="text-left max-md:py-2 text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]">{cookieSettingsLabel}</button></li>}
           </ul>
         </div>
       )}

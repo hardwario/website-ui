@@ -242,6 +242,12 @@ html.fonts-failed [data-theme] {
       color: var(--hwio-link-hover, color-mix(in oklab, var(--hwio-link, var(--color-accent)) 80%, #000));
     }
   }
+  /* A link that stands alone under a text: small Bold type. */
+  .hwio-text-link {
+    display: inline-block;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
   .hwio-hairline { border-color: var(--color-base-300); }
   /* Button for neutral (dark) surfaces: reads from the neutral pair so it stays light in both themes. */
   .hwio-btn-inverse {
@@ -459,14 +465,22 @@ html.fonts-failed [data-theme] {
     border-radius: inherit;
   }
 
-  /* A link that ends with the arrow stands on its own line, one text line tall: on a touch screen its area grows to
-     44 px (Brand Guidelines, chapter 12) without moving anything. Buttons and cards are tall enough. */
+  /* A link that stands on its own line is one text line tall, a social icon 28 px: on a touch screen the area grows to
+     44 px (Brand Guidelines, chapter 12) without moving anything. It applies by itself to a link that ends with the
+     arrow and to .hwio-text-link; .hwio-touch asks for it on any other single line or icon (a telephone number, an
+     address). Buttons and cards are tall enough, and a link inside running text stays as it is. */
   @media (pointer: coarse) {
-    a:not(.btn, .hwio-card-link, .hwio-link-cover):has(> .hwio-arrow) { position: relative; }
-    a:not(.btn, .hwio-card-link, .hwio-link-cover):has(> .hwio-arrow)::after {
+    a:not(.btn, .hwio-card-link, .hwio-link-cover):has(> .hwio-arrow),
+    .hwio-text-link:not(.hwio-link-cover),
+    .hwio-touch {
+      position: relative;
+    }
+    a:not(.btn, .hwio-card-link, .hwio-link-cover):has(> .hwio-arrow)::after,
+    .hwio-text-link:not(.hwio-link-cover)::after,
+    .hwio-touch::after {
       content: '';
       position: absolute;
-      inset-inline: -0.25rem;
+      inset-inline: min(-0.25rem, (100% - 2.75rem) / 2);
       top: 50%;
       height: max(100%, 2.75rem);
       translate: 0 -50%;
