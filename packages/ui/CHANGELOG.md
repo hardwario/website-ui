@@ -1,5 +1,17 @@
 # @hubpav/hwio-ui
 
+## 0.25.1
+
+### Patch Changes
+
+- c5e60b6: Headings on a phone and `hwio-hyphenate` hyphenate only words of 13 letters and more, with six on each side: a shorter word moves to the next line whole, and a German compound breaks at its joint. Under 360 px the limit is 11 letters.
+
+  `HWioBlockDiagram`: a long word beside a vertical wire hyphenates instead of leaving the figure at 320 px.
+
+- @hubpav/hwio-brand@0.25.1
+  - @hubpav/hwio-web-runtime@0.25.1
+  - @hubpav/hwio-web-worker@0.25.1
+
 ## 0.25.0
 
 ### Minor Changes
