@@ -101,7 +101,7 @@ const hasSites = Boolean(sites && sites.items.length > 0);
       </div>
     )}
     {/* Long compound words (DE "Datenschutzerklärung", "Rechtsdokumente") are wider than a column on
-        phones and at 1024 px: hyphenate them; words under 10 letters (brand names) stay whole. On a phone the legal
+        phones and at 1024 px: hyphenate them; short words and the brand names stay whole. On a phone the legal
         links, the longest labels, take the whole row when they would stand alone in the last one. */}
     <div class:list={['grid grid-cols-2 gap-x-8 gap-y-6 hwio-hyphenate md:gap-8 md:grid-cols-3', brand ? BRAND_COLS[count] : 'lg:grid-cols-6']}>
       {!brand && (

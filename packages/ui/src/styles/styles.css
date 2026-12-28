@@ -28,17 +28,24 @@
   --font-sans: var(--hwio-font-sans);
 }
 
-/* Long words (CS/DE/PL compounds) hyphenate instead of overflowing a narrow column. At least five
-   letters on each side of the hyphen, so no word under 10 letters ever splits; this keeps the brand
-   names whole (HARDWARIO, ProXimos, CHESTER) in Safari too, which ignores hyphenate-limit-chars and
-   reads only the -webkit- limits. A word no browser can hyphenate still breaks rather than widening
-   its grid or flex parent (`anywhere` lowers min-content). */
+/* A word too long for its column (CS/DE/PL compounds) hyphenates instead of overflowing. Only such a word: at 13
+   letters and six on each side a headline of a phone keeps "bezdrátové" whole on the next line, and a German compound
+   breaks at its joint ("Industrie-anlagen"). Browsers count a comma or a bound preposition as letters. Safari ignores
+   hyphenate-limit-chars and reads only the -webkit- limits. Under 360 px (a small phone, or a page zoomed to 400 %)
+   shorter words no longer fit a line, so they may break too; the brand names (HARDWARIO, ProXimos, CHESTER) stay whole.
+   A word no browser can hyphenate still breaks rather than widening its grid or flex parent (`anywhere` lowers
+   min-content). Chrome never hyphenates a capitalised English word: give a long one a soft hyphen in the copy. */
 @utility hwio-hyphenate {
   overflow-wrap: anywhere;
   hyphens: auto;
-  hyphenate-limit-chars: 10 5 5;
-  -webkit-hyphenate-limit-before: 5;
-  -webkit-hyphenate-limit-after: 5;
+  hyphenate-limit-chars: 13 6 6;
+  -webkit-hyphenate-limit-before: 6;
+  -webkit-hyphenate-limit-after: 6;
+  @media (width < 22.5rem) {
+    hyphenate-limit-chars: 11 4 4;
+    -webkit-hyphenate-limit-before: 5;
+    -webkit-hyphenate-limit-after: 5;
+  }
 }
 
 /* One container for the fleet; width comes from the theme (hub) or the site (landing).
