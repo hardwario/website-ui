@@ -31,7 +31,9 @@ interface Props {
   columns: Column[];
   social?: { icon: 'linkedin' | 'x' | 'instagram' | 'youtube' | 'github' | 'facebook'; label: string; href: string }[];
   branches?: { title: string; items: { name: string; country: string; mapUrl: string }[] };
+  /** The legal links and their title. An external one is a file, so it carries the download icon. */
   legal?: HWioLinkItem[];
+  legalTitle?: string;
   cookieSettingsLabel?: string;
   sites?: { items: { key: string; label: string; href: string }[]; label: string };
   copyright: string;
@@ -42,15 +44,16 @@ interface Props {
   brand?: { href: string; label: string; line?: string; logo?: ImageMetadata | { src: string; width: number; height: number } };
   class?: string;
 }
-const { columns, social = [], branches, legal = [], cookieSettingsLabel, sites, copyright, tagline, brand, class: className = '' } = Astro.props;
-// The icon is set in the text and shares an unbreakable end with the last word: a label that wraps (DE "Allgemeine
-// Geschäftsbedingungen") keeps it there; in a flex row it stood alone at the far edge of the column.
+const { columns, social = [], branches, legal = [], legalTitle, cookieSettingsLabel, sites, copyright, tagline, brand, class: className = '' } = Astro.props;
+// The icon is set in the text and shares an unbreakable end with the last letters: a label that wraps (DE "Allgemeine
+// Geschäftsbedingungen") keeps it there, and a long last word can still be hyphenated before them. In a flex row the
+// icon stood alone at the far edge of the column.
 const linkClass = 'inline-block text-neutral-content/80 transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
 // A branch's map link stands alone under the company name: block-level (as wide as its text), so axe does not read it
 // as a colour-only link inside a run of text (link-in-text-block flagged the Polish footer).
 const branchLinkClass = linkClass.replace('inline-block', 'block w-fit');
 const inlineIcon = 'inline-block align-[-0.1375em]';
-const split = (label: string) => { const at = label.lastIndexOf(' ') + 1; return [label.slice(0, at), label.slice(at)] as const; };
+const split = (label: string) => { const at = Math.max(label.lastIndexOf(' ') + 1, label.length - 3); return [label.slice(0, at), label.slice(at)] as const; };
 const iconClass = 'text-neutral-content transition-colors hover:text-[var(--hwio-footer-hover,var(--color-accent))]';
 const icons = social;
 const hasLegal = legal.length > 0 || Boolean(cookieSettingsLabel);
@@ -97,7 +100,8 @@ const hasSites = Boolean(sites && sites.items.length > 0);
       </div>
     )}
     {/* Long compound words (DE "Datenschutzerklärung", "Rechtsdokumente") are wider than a column on
-        phones and at 1024 px: hyphenate them; words under 10 letters (brand names) stay whole. */}
+        phones and at 1024 px: hyphenate them; words under 10 letters (brand names) stay whole. On a phone the legal
+        links, the longest labels, take the whole row when they would stand alone in the last one. */}
     <div class:list={['grid grid-cols-2 gap-8 hwio-hyphenate md:grid-cols-3', brand ? BRAND_COLS[count] : 'lg:grid-cols-6']}>
       {!brand && (
         <div class="hidden md:col-span-3 md:flex lg:col-span-1 lg:block">
@@ -132,8 +136,8 @@ const hasSites = Boolean(sites && sites.items.length > 0);
         </div>
       ))}
       {hasLegal && (
-        <div>
-          <slot name="legal-title" />
+        <div class={count % 2 ? 'max-md:col-span-2' : undefined}>
+          {legalTitle && <p class="hwio-weight-footer-title mb-4">{legalTitle}</p>}
           <ul class="space-y-1 text-base">
             {legal.map((l) => (
               <li><a href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined} class={linkClass}>{l.external ? <>{split(l.label)[0]}<span class="whitespace-nowrap">{split(l.label)[1]}&nbsp;<HWioIcon name="download" size="sm" class={inlineIcon} /></span></> : l.label}</a></li>
