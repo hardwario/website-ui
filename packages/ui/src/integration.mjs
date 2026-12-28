@@ -6,7 +6,7 @@
 // from one options object so security headers have a single source of truth, (4) limits
 // Tailwind's scan of the package components to the ones the site imports (component-sources.mjs), (5) ties
 // one-letter words, units and grouped numbers with no-break spaces in the built pages (typography.mjs), (6) writes the
-// page of pages/[lang]/404.astro as /<lang>/404.html, where Cloudflare looks for it.
+// 404 page of each language as /<lang>/404.html, where Cloudflare looks for it.
 import { copyFileSync, mkdirSync, readdirSync, renameSync, rmdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,12 +56,12 @@ export function hwioUi(options = {}) {
       },
       'astro:build:done': ({ dir }) => {
         const out = fileURLToPath(dir);
-        // Astro writes only the top page of a missing address as 404.html; the one of a language it writes as
-        // de/404/index.html (build.format 'directory'), and Workers static assets answer with the nearest 404.html.
-        for (const entry of readdirSync(out, { withFileTypes: true })) {
-          const page = join(out, entry.name, '404', 'index.html');
-          if (!entry.isDirectory() || !existsSync(page)) continue;
-          renameSync(page, join(out, entry.name, '404.html'));
+        // Workers static assets answer a missing address with the nearest 404.html up the tree. Astro writes that name for
+        // pages/404.astro only: a page of pages/[...locale]/404.astro becomes de/404/index.html, and 404/index.html.
+        for (const lang of ['', ...readdirSync(out)]) {
+          const page = join(out, lang, '404', 'index.html');
+          if (!existsSync(page)) continue;
+          renameSync(page, join(out, lang, '404.html'));
           rmdirSync(dirname(page));
         }
         if (typography) {

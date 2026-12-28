@@ -3,7 +3,7 @@
  * The page for a missing address. With `locale` its words come from hwioNotFoundCopy() (en, cs, sk, de, pl) and the
  * button leads to `homeHref`; with `site` (a key of the sites registry) it lists the other HARDWARIO websites, in the
  * order of the footer strip, for a visitor who looked on the wrong one.
- * One page per language: pages/404.astro and pages/[lang]/404.astro. hwioUi() writes them as /404.html and
+ * One page per language, for example from pages/[...locale]/404.astro: hwioUi() writes them as /404.html and
  * /<lang>/404.html, and Cloudflare (not_found_handling: 404-page) answers with the nearest one up the directory tree.
  */
 import { hwioFooterSites, hwioSite } from '@hubpav/hwio-brand';
