@@ -443,6 +443,14 @@ test.describe('forms and diagrams', () => {
     for (const right of bars) expect(right).toBeLessThanOrEqual(260);
   });
 
+  test('a link to a section glides there only where motion is welcome', async ({ page }) => {
+    const behaviour = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+    await page.goto('/hwio/faq/');
+    expect(await behaviour()).toBe('auto');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await behaviour()).toBe('smooth');
+  });
+
   test('the text beside a checkbox wraps inside its card', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto('/hwio/contact/');

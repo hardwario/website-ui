@@ -61,8 +61,13 @@
 @layer base {
   html {
     font-family: var(--hwio-font-sans);
-    scroll-behavior: smooth;
     scroll-padding-top: 100px;
+  }
+  /* A link to a section glides there, but not for a visitor who asked the system for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   html.is-routing {
     scroll-behavior: auto;
