@@ -1,5 +1,16 @@
 # @hubpav/hwio-ui
 
+## 0.27.2
+
+### Patch Changes
+
+- 072735d: The glow of a product no longer ends on a straight line where its frame stops: within the air around the product it fades into the ground of the frame (`.hwio-cutout-ground`; `--hwio-cutout-fade`, 4 % of the frame's width unless a site or `HWioCutout`'s `inset` says more, never more than the product's own inset).
+- Updated dependencies [a6bb76e]
+- Updated dependencies [a6bb76e]
+  - @hubpav/hwio-web-runtime@0.27.2
+  - @hubpav/hwio-brand@0.27.2
+  - @hubpav/hwio-web-worker@0.27.2
+
 ## 0.27.1
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @hubpav/hwio-web-runtime
 
+## 0.27.2
+
+### Patch Changes
+
+- a6bb76e: The bar of a phone's browser (`theme-color`) takes the ground of the page in the theme in effect. A site no longer needs a colour per `prefers-color-scheme`: on a phone in dark mode that put a black bar over our pages, which are light by default.
+- a6bb76e: A link typed into a `type="url"` field without its scheme ("drive.google.com/…") gets `https://` when the visitor leaves the field; the browser used to refuse it and keep the form from being sent.
+
 ## 0.27.1
 
 No changes in this release.
