@@ -7,14 +7,19 @@
  *   @import "@hubpav/hwio-brand/fonts/inter.css";
  * The theme sets the container's width (the 1 280 px grid plus its side air); a site does not override it.
  */
+/* DaisyUI components no HWio component and no site uses are left out by name. Tailwind takes any word of the sources
+   for a class ("a list of steps", "the range"), so their rules came along on every page and would style a site's own
+   .list or .steps by accident. To use one of them, take it off this list. */
 @plugin "daisyui" {
   themes: false;
-  exclude: rootscrollgutter;
+  exclude: rootscrollgutter, aura, avatar, calendar, carousel, chat, countdown, diff, divider, dock, drawer, fab, fileinput, filter, footer, glass, hero, hover3d, hovergallery, indicator, kbd, list, loading, mask, megamenu, mockup, modal, navbar, otp, progress, radialprogress, radio, range, rating, skeleton, stack, stat, status, steps, swap, textrotate, timeline, toast, tooltip, typography, validator;
   logs: false;
 }
 
 /* The package's own component sources, so Tailwind emits the classes they use. */
 @source "../components";
+/* A negation in a script ("if (!input)") reads like the important form of a DaisyUI class; nobody means it. */
+@source not inline("!{alert,badge,button,card,checkbox,collapse,dropdown,input,label,link,menu,select,tab,table,textarea,toggle}");
 /* Classes the web runtime puts on elements it builds (the forms success panel's again button), so they exist
    whatever components a site imports and also for a site's own form markup. */
 @source inline("btn btn-ghost");
