@@ -5,8 +5,9 @@
 // brand fonts and logos in dev and copies them into the build output, (3) writes `_headers`
 // from one options object so security headers have a single source of truth, (4) limits
 // Tailwind's scan of the package components to the ones the site imports (component-sources.mjs), (5) ties
-// one-letter words, units and grouped numbers with no-break spaces in the built pages (typography.mjs).
-import { copyFileSync, mkdirSync, readdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
+// one-letter words, units and grouped numbers with no-break spaces in the built pages (typography.mjs), (6) writes the
+// 404 page of each language as /<lang>/404.html, where Cloudflare looks for it.
+import { copyFileSync, mkdirSync, readdirSync, renameSync, rmdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -55,6 +56,14 @@ export function hwioUi(options = {}) {
       },
       'astro:build:done': ({ dir }) => {
         const out = fileURLToPath(dir);
+        // Workers static assets answer a missing address with the nearest 404.html up the tree. Astro writes that name for
+        // pages/404.astro only: a page of pages/[...locale]/404.astro becomes de/404/index.html, and 404/index.html.
+        for (const lang of ['', ...readdirSync(out)]) {
+          const page = join(out, lang, '404', 'index.html');
+          if (!existsSync(page)) continue;
+          renameSync(page, join(out, lang, '404.html'));
+          rmdirSync(dirname(page));
+        }
         if (typography) {
           for (const name of readdirSync(out, { recursive: true })) {
             if (extname(name) !== '.html') continue;

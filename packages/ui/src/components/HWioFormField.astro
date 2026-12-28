@@ -13,9 +13,9 @@ const message = field.messageField ? { 'data-message-field': 'true', 'data-messa
 {field.type === 'hidden' ? (
   <input type="hidden" name={field.name} value={field.value ?? ''} />
 ) : field.type === 'checkbox' ? (
-  <label class:list={['label cursor-pointer items-start gap-3 text-base-content', field.half ? '' : 'md:col-span-2']}>
+  <label class:list={['label cursor-pointer items-start gap-3 whitespace-normal text-base-content', field.half ? '' : 'md:col-span-2']}>
     <input type="checkbox" id={id} name={field.name} class="checkbox checkbox-primary mt-0.5" required={field.required} {...message} />
-    <span class="text-sm"><slot name="label">{field.label}</slot></span>
+    <span class="min-w-0 text-sm"><slot name="label">{field.label}</slot></span>
   </label>
 ) : (
   <div class:list={['fieldset hwio-field', field.half ? '' : 'md:col-span-2']}>

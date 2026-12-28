@@ -443,6 +443,27 @@ test.describe('forms and diagrams', () => {
     for (const right of bars) expect(right).toBeLessThanOrEqual(260);
   });
 
+  test('a link to a section glides there only where motion is welcome', async ({ page }) => {
+    const behaviour = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+    await page.goto('/hwio/faq/');
+    expect(await behaviour()).toBe('auto');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await behaviour()).toBe('smooth');
+  });
+
+  test('the text beside a checkbox wraps inside its card', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('/hwio/contact/');
+    const label = page.locator('label:has(> input[type="checkbox"][name="consent"])').first();
+    const { text, card } = await label.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const form = el.closest('form')!;
+      return { text: range.getBoundingClientRect().right, card: form.getBoundingClientRect().right };
+    });
+    expect(text).toBeLessThanOrEqual(card + 0.5);
+  });
+
   test('every box and wire of a row stands on one axis, inside the frame and outside it', async ({ page }) => {
     await page.goto('/hwio/diagram/');
     const axes = await page.locator('.hwio-bd:not(.hwio-bd-narrow)').evaluateAll((figures) => figures.map((figure) =>
