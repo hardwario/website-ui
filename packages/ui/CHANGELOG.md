@@ -1,5 +1,18 @@
 # @hubpav/hwio-ui
 
+## 0.26.0
+
+### Minor Changes
+
+- 8f9cfad: Form fields the visitor missed or filled in wrongly are marked in the error colour (a 2 px line) once the form was sent or the field was left. Until now the browser pointed at the first one only and the others looked fine.
+
+### Patch Changes
+
+- 97a9957: Pages fit a phone whose text size is set to 150 % or more: under 18rem the gaps between the header's logo and buttons go, the footer's icon bar wraps, and the labels beside the wires of a block diagram break sooner. Until now such a page scrolled sideways.
+- @hubpav/hwio-brand@0.26.0
+  - @hubpav/hwio-web-runtime@0.26.0
+  - @hubpav/hwio-web-worker@0.26.0
+
 ## 0.25.1
 
 ### Patch Changes
