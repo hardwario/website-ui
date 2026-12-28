@@ -1,5 +1,14 @@
 # @hubpav/hwio-ui
 
+## 0.27.1
+
+### Patch Changes
+
+- 5f6d887: On a phone held on its side the cookie banner takes 32 % of the screen instead of 48 %: no visible title (the region keeps it as its label), text and buttons in one row.
+- @hubpav/hwio-brand@0.27.1
+  - @hubpav/hwio-web-runtime@0.27.1
+  - @hubpav/hwio-web-worker@0.27.1
+
 ## 0.27.0
 
 ### Minor Changes
