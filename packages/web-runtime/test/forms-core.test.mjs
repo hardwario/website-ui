@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   hwioBuildSubmitPayload, hwioPageUri, hwioGaClientId, hwioFoldMessageContext, hwioFormEventPayload, hwioSubmitAttribution,
   hwioFormErrorPayload, hwioFormErrorMessage, hwioSubmitErrorReason, hwioTurnstileErrorReason,
-  hwioFormDone, hwioFormDoneScrollBehavior,
+  hwioFormDone, hwioFormDoneScrollBehavior, hwioLinkWithScheme,
 } from '../dist/forms-core.js';
 import { hwioAttributionFromSearch } from '../dist/attribution.js';
 
@@ -147,4 +147,13 @@ test('the success panel trims its copy, takes no text when there is none, and a 
 test('the success panel scrolls smoothly, and at once under reduced motion (not auto, which follows scroll-behavior)', () => {
   assert.equal(hwioFormDoneScrollBehavior(false), 'smooth');
   assert.equal(hwioFormDoneScrollBehavior(true), 'instant');
+});
+
+test('a link typed without its scheme gets https://, anything else stays as it is', () => {
+  assert.equal(hwioLinkWithScheme(' drive.google.com/file/d/1 '), 'https://drive.google.com/file/d/1');
+  assert.equal(hwioLinkWithScheme('www.example.com'), 'https://www.example.com');
+  assert.equal(hwioLinkWithScheme('example.com?x=1'), 'https://example.com?x=1');
+  for (const same of ['', 'https://example.com/a', 'http://example.com', 'ftp://example.com', 'mailto:a@example.com', 'a@example.com', 'drawings', 'I will send them.', 'e.g. later']) {
+    assert.equal(hwioLinkWithScheme(same), same);
+  }
 });

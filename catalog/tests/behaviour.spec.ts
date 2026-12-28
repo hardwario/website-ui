@@ -418,6 +418,17 @@ test.describe('forms and diagrams', () => {
     expect(await page.locator('form[data-hs-form="contact"] p', { hasText: 'We use your details' }).evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(30);
   });
 
+  test('a link typed without https:// passes the check of its field', async ({ page }) => {
+    await page.goto('/hwio/contact/');
+    const form = page.locator('form[data-hs-form="contact"][data-hs-bound="true"]');
+    await form.evaluate((el) => el.insertAdjacentHTML('afterbegin', '<input type="url" name="files" class="input">'));
+    const field = form.locator('input[name="files"]');
+    await field.fill('drive.google.com/drawings');
+    await field.press('Tab');
+    await expect(field).toHaveValue('https://drive.google.com/drawings');
+    expect(await field.evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(true);
+  });
+
   test('a hint is read with its field, and the field stops at its length', async ({ page }) => {
     await page.goto('/hwio/contact/');
     const message = page.locator('form[data-hs-form="contact"] textarea[name="message"]');
