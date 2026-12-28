@@ -182,6 +182,10 @@ const many = nodes.length >= 5;
     hyphens: auto;
     hyphenate-limit-chars: 13 6 6;
   }
+  /* A small phone, or a phone with enlarged text: shorter words may break too (as .hwio-hyphenate does). */
+  @media (width < 22.5rem) {
+    .hwio-bd-label { hyphenate-limit-chars: 11 4 4; }
+  }
   @container (width >= 57rem) {
     .hwio-bd-row {
       --hwio-bd-gap: 6.5rem;
