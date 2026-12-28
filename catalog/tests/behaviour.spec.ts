@@ -355,6 +355,23 @@ test.describe('touch targets on a phone', () => {
     expect(await hit('[data-catalog-photo-cover]', 0.5, -80)).toContain('Read the story');
   });
 
+  test("the footer's links are rows of 40 px, its icons and its logo take a finger 44 px high", async ({ page }) => {
+    await page.goto('/hwio/footer/');
+    const footer = page.locator('[data-hwio-footer]').first();
+    const rows = await footer.locator('ul a, ul button').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+    expect(rows.length).toBeGreaterThan(8);
+    for (const height of rows) expect(height).toBeGreaterThanOrEqual(40);
+    for (const selector of ['a[aria-label="LinkedIn"]', '[data-hwio-footer-brand] a']) {
+      const hit = await footer.locator(selector).first().evaluate((el) => {
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const box = el.getBoundingClientRect();
+        const on = (dy: number) => el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2 + dy));
+        return [on(-21), on(21)];
+      });
+      expect(hit).toEqual([true, true]);
+    }
+  });
+
   test('every site name of the closing bar is 44 px high and none overlaps another', async ({ page }) => {
     await page.goto('/hwio/footer/');
     const boxes = await page.locator('[data-hwio-footer-bar] nav a').evaluateAll((links) => links.map((a) => { const r = a.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; }));
