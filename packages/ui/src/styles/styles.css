@@ -649,8 +649,30 @@ html.fonts-failed [data-theme] {
     filter: var(--hwio-product-glow, drop-shadow(0 0 1.9cqi rgb(37 37 50 / 0.22)) drop-shadow(0 1cqi 7.2cqi rgb(37 37 50 / 0.3)));
   }
   .hwio-cutout-ground {
+    position: relative;
     background-color: var(--color-base-100);
     container-type: inline-size;
+  }
+  /* The frame clips the glow, and on a page of the same ground that showed as a straight line under the product. The
+     glow fades into the ground within the air around the product instead: --hwio-cutout-fade is that air, never more
+     than the product's inset. */
+  .hwio-cutout-ground::after {
+    --hwio-fade: var(--hwio-cutout-fade, 4cqi);
+    content: '';
+    position: absolute;
+    inset: -1px; /* a frame of fractional height left one row of pixels unfaded */
+    z-index: 2;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, var(--color-base-100), transparent) top / 100% var(--hwio-fade) no-repeat,
+      linear-gradient(to top, var(--color-base-100), transparent) bottom / 100% var(--hwio-fade) no-repeat,
+      linear-gradient(to right, var(--color-base-100), transparent) left / var(--hwio-fade) 100% no-repeat,
+      linear-gradient(to left, var(--color-base-100), transparent) right / var(--hwio-fade) 100% no-repeat;
+  }
+  @media (forced-colors: active) {
+    .hwio-cutout-ground::after {
+      display: none;
+    }
   }
 
   /* Menu panels (HWioMegaLinks) and the small-screen menu's second lines (owner, 2026-10-30): a caps group title

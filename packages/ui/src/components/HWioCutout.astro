@@ -27,10 +27,11 @@ const PAD = { sm: 'p-[8%]', md: 'p-[10%]', lg: 'p-[12%]' } as const;
 // On a baseline the product keeps its inset and is aligned to the bottom, so a row shares one bottom line.
 const PAD_BASELINE = { sm: 'p-[8%] object-bottom', md: 'p-[10%] object-bottom', lg: 'p-[12%] object-bottom' } as const;
 const padding = baseline ? PAD_BASELINE[inset] : PAD[inset];
-// A frame without a ground does not clip, so the glow fades out on the page instead of ending on a straight line.
+// The glow fades out within the inset of a frame with a ground (.hwio-cutout-ground); a frame without one does not clip.
+const FADE = { sm: '[--hwio-cutout-fade:8cqi]', md: '[--hwio-cutout-fade:10cqi]', lg: '[--hwio-cutout-fade:12cqi]' } as const;
 const clip = ground !== 'plain' ? 'overflow-hidden' : '';
 ---
-<div class:list={['@container relative', clip, ASPECT[aspect], ROUNDED[rounded], ground !== 'plain' && 'hwio-cutout-ground', className]}>
+<div class:list={['@container relative', clip, ASPECT[aspect], ROUNDED[rounded], ground !== 'plain' && ['hwio-cutout-ground', FADE[inset]], className]}>
   <img
     src={image.src}
     srcset={image.srcset}
