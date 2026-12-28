@@ -325,6 +325,22 @@ test.describe('motion with motion allowed', () => {
 test.describe('touch targets on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+  test("the bar of the phone's browser follows the page, not the phone's own setting", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/hwio/header/');
+    const bar = () => page.evaluate(() => {
+      const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = metas[0]!.content;
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return [metas.length, metas[0]!.media, color];
+    });
+    expect(await bar()).toEqual([1, '', 'rgb(255, 255, 255)']);
+    await page.locator('[data-hwio-theme-toggle]:visible').first().click();
+    expect(await bar()).toEqual([1, '', 'rgb(22, 22, 29)']);
+  });
+
   test('the theme toggle takes a finger 44 px wide and high, clear of the menu button', async ({ page }) => {
     await page.goto('/hwio/header/');
     const hit = await page.locator('.catalog-stage header').evaluate((header) => {
