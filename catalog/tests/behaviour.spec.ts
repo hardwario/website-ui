@@ -451,6 +451,15 @@ test.describe('forms and diagrams', () => {
     expect(await behaviour()).toBe('smooth');
   });
 
+  test('the cookie bar leaves most of a phone readable, upright and on its side', async ({ page }) => {
+    for (const [width, height] of [[390, 844], [844, 390]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/hwio/consent/');
+      const top = await page.locator('[data-hwio-consent] .card').evaluate((el) => el.getBoundingClientRect().top);
+      expect(1 - top / height).toBeLessThanOrEqual(0.35);
+    }
+  });
+
   test('the text beside a checkbox wraps inside its card', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto('/hwio/contact/');
