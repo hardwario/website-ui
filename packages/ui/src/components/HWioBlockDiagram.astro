@@ -174,10 +174,13 @@ const many = nodes.length >= 5;
     transform: translate(-50%, -50%);
     background-color: var(--hwio-text-secondary, currentColor);
   }
+  /* Beside a vertical wire a label has half the width of the figure: a long word hyphenates there. */
   .hwio-bd-label {
     color: var(--hwio-text-secondary, currentColor);
     font-size: 0.75rem;
     line-height: 1.35;
+    hyphens: auto;
+    hyphenate-limit-chars: 13 6 6;
   }
   @container (width >= 57rem) {
     .hwio-bd-row {
@@ -251,6 +254,7 @@ const many = nodes.length >= 5;
       transform: translate(-50%, -50%);
     }
     .hwio-bd-label {
+      hyphens: manual;
       min-width: 5rem;
       padding-inline: 0.25rem;
       text-align: center;
