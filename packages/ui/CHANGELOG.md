@@ -1,5 +1,29 @@
 # @hubpav/hwio-ui
 
+## 0.25.0
+
+### Minor Changes
+
+- 959eba1: DaisyUI components no HWio component and no site uses are left out of the CSS (`exclude` of its plugin): Tailwind took
+  plain words of the sources ("list", "steps", "range", "stack") for their classes, so every page carried their rules.
+  A site that wants one of them asks for it to be taken off the list in `styles.css`.
+- 7998145: `HWioFooter`: the legal links look like their neighbours, and long words fit.
+
+  - **`legalTitle`** replaces the `legal-title` slot, so the title takes the weight of the other column titles. Two sites had set it by hand, lighter than its neighbours.
+  - On a phone the legal links take the whole row when they would stand alone in the last one: "Allgemeine Geschäftsbedingungen" fits on one line.
+  - A long last word with an icon can be hyphenated again. Since 0.24.0 the whole word was tied to its icon, and the German footer was 3 px wider than a 1 024 px screen.
+
+- 09b7f36: Standalone links take a finger 44 px high on a touch screen. New classes: `.hwio-touch` gives that area to a single line
+  or an icon (a telephone number, an address), `.hwio-text-link` is the small Bold link that stands alone under a text and
+  has the area built in. `HWioFooter`: on phones the links are rows of 40 px instead of 24, the social icons and the logo
+  take 44 px. `HWioContactSection`: the same for its address and telephone number.
+
+### Patch Changes
+
+- @hubpav/hwio-brand@0.25.0
+  - @hubpav/hwio-web-runtime@0.25.0
+  - @hubpav/hwio-web-worker@0.25.0
+
 ## 0.24.0
 
 ### Minor Changes
