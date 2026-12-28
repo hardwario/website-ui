@@ -415,6 +415,23 @@ test.describe('forms and diagrams', () => {
     expect(lines).toEqual([1, 1]);
   });
 
+  // Linux Chromium has no hyphenation dictionary, so CI checks the limits; on a Mac the lines are checked too.
+  test('a headline of a phone keeps a word that fits a line whole', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/hwio/');
+    const lines = await page.locator('h1').first().evaluate((h1) => {
+      h1.lang = 'cs';
+      h1.style.cssText = 'font-size: 36px; width: 342px';
+      h1.innerHTML = 'Linuxový hub pro drátová čidla i <span>bezdrátové</span> senzory';
+      return h1.querySelector('span')!.getClientRects().length;
+    });
+    expect(lines).toBe(1);
+    const limits = () => page.locator('h1').first().evaluate((h1) => getComputedStyle(h1).getPropertyValue('hyphenate-limit-chars'));
+    expect(await limits()).toBe('13 6 6');
+    await page.setViewportSize({ width: 320, height: 700 });
+    expect(await limits()).toBe('11 4 4');
+  });
+
   test('every box and wire of a row stands on one axis, inside the frame and outside it', async ({ page }) => {
     await page.goto('/hwio/diagram/');
     const axes = await page.locator('.hwio-bd:not(.hwio-bd-narrow)').evaluateAll((figures) => figures.map((figure) =>
