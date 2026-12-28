@@ -68,7 +68,7 @@ const hasSites = Boolean(sites && sites.items.length > 0);
 <footer class:list={['bg-neutral text-neutral-content', className]} data-hwio-footer>
   {!brand && icons.length > 0 && (
     <div class="border-b border-neutral-content/10">
-      <div class="container flex justify-center gap-6 py-6">
+      <div class="container flex flex-wrap justify-center gap-6 py-6">
         {icons.map((s) => (
           <a href={s.href} target="_blank" rel="noopener noreferrer" class={iconClass} aria-label={s.label}>
             <HWioIcon name={s.icon} class="size-9" />

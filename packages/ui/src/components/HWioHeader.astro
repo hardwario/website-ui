@@ -61,7 +61,8 @@ const megaItems = nav.filter((item) => item.mega);
 const linkAttrs = (item: HWioLinkItem) => (item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
 <header class:list={['sticky top-0 z-50 border-b border-base-300 bg-base-100/90 backdrop-blur supports-[backdrop-filter]:bg-base-100/80', className]} data-hwio-font-exempt>
-  <div class="container flex h-16 items-center gap-4 lg:h-[72px]">
+  {/* Under 18rem (a phone with the text size set to 150 % or more) the gaps go, so logo and buttons still fit. */}
+  <div class="container flex h-16 items-center gap-4 max-[18rem]:gap-0 lg:h-[72px]">
     <div class="shrink-0">
       <slot name="logo" />
     </div>
@@ -83,7 +84,7 @@ const linkAttrs = (item: HWioLinkItem) => (item.external ? { target: '_blank', r
       </ul>
     </nav>
 
-    <div class="ml-auto flex items-center gap-2">
+    <div class="ml-auto flex items-center gap-2 max-[18rem]:gap-0">
       {showThemeToggle && <HWioThemeToggle label={labels.theme ?? 'Theme'} class="hwio-utility" />}
       {languages.length > 1 && <HWioLanguageSwitcher items={languages} label={labels.languages ?? 'Language'} class="hwio-utility max-sm:hidden" />}
       <div class={bp.ctas}>

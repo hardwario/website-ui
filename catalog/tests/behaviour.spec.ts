@@ -431,6 +431,18 @@ test.describe('forms and diagrams', () => {
     expect(await limits()).toBe('11 4 4');
   });
 
+  test('the header fits a phone with enlarged text', async ({ page }) => {
+    // 390 px with the browser's text at 150 % is as wide as 260 px at 100 %.
+    await page.setViewportSize({ width: 260, height: 700 });
+    await page.goto('/hwio/header/');
+    const bars = await page.locator('header[data-hwio-font-exempt] > .container').evaluateAll((els) => els.map((el) => {
+      const last = [...el.querySelectorAll('a, button')].filter((b) => b.getClientRects().length > 0).map((b) => b.getBoundingClientRect().right);
+      return Math.max(...last);
+    }));
+    expect(bars.length).toBeGreaterThan(0);
+    for (const right of bars) expect(right).toBeLessThanOrEqual(260);
+  });
+
   test('every box and wire of a row stands on one axis, inside the frame and outside it', async ({ page }) => {
     await page.goto('/hwio/diagram/');
     const axes = await page.locator('.hwio-bd:not(.hwio-bd-narrow)').evaluateAll((figures) => figures.map((figure) =>
