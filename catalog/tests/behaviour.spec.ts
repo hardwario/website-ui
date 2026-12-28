@@ -325,6 +325,22 @@ test.describe('motion with motion allowed', () => {
 test.describe('touch targets on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+  test("the bar of the phone's browser follows the page, not the phone's own setting", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/hwio/header/');
+    const bar = () => page.evaluate(() => {
+      const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = metas[0]!.content;
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return [metas.length, metas[0]!.media, color];
+    });
+    expect(await bar()).toEqual([1, '', 'rgb(255, 255, 255)']);
+    await page.locator('[data-hwio-theme-toggle]:visible').first().click();
+    expect(await bar()).toEqual([1, '', 'rgb(22, 22, 29)']);
+  });
+
   test('the theme toggle takes a finger 44 px wide and high, clear of the menu button', async ({ page }) => {
     await page.goto('/hwio/header/');
     const hit = await page.locator('.catalog-stage header').evaluate((header) => {
@@ -400,6 +416,17 @@ test.describe('forms and diagrams', () => {
     expect(new Set(size.heights).size).toBe(1);
     // The consent line keeps its own height: DaisyUI lets every paragraph of a card grow.
     expect(await page.locator('form[data-hs-form="contact"] p', { hasText: 'We use your details' }).evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(30);
+  });
+
+  test('a link typed without https:// passes the check of its field', async ({ page }) => {
+    await page.goto('/hwio/contact/');
+    const form = page.locator('form[data-hs-form="contact"][data-hs-bound="true"]');
+    await form.evaluate((el) => el.insertAdjacentHTML('afterbegin', '<input type="url" name="files" class="input">'));
+    const field = form.locator('input[name="files"]');
+    await field.fill('drive.google.com/drawings');
+    await field.press('Tab');
+    await expect(field).toHaveValue('https://drive.google.com/drawings');
+    expect(await field.evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(true);
   });
 
   test('a hint is read with its field, and the field stops at its length', async ({ page }) => {

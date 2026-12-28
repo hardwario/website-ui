@@ -9,6 +9,7 @@ import {
   hwioFormErrorPayload,
   hwioFormEventPayload,
   hwioGaClientId,
+  hwioLinkWithScheme,
   hwioPageUri,
   hwioSubmitAttribution,
   hwioSubmitErrorReason,
@@ -203,6 +204,11 @@ export function hwioFormsRuntime() {
       form.dataset.hsBound = 'true';
       const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
       if (submitBtn && !submitBtn.dataset.originalText) submitBtn.dataset.originalText = submitBtn.textContent ?? '';
+
+      // A link without its scheme is completed when the visitor leaves the field (or presses Enter in it).
+      form.addEventListener('change', ({ target }) => {
+        if (target instanceof HTMLInputElement && target.type === 'url') target.value = hwioLinkWithScheme(target.value);
+      });
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();

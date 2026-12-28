@@ -218,3 +218,12 @@ export function hwioFormDone(data: { hsSuccessTitle?: string; hsSuccessMsg?: str
 export function hwioFormDoneScrollBehavior(reducedMotion: boolean): 'smooth' | 'instant' {
   return reducedMotion ? 'instant' : 'smooth';
 }
+
+/**
+ * A link as people write it ("drive.google.com/…", "www.example.com") with the scheme the browser's check of a
+ * `type="url"` field asks for. Anything else comes back as it is, for the browser to judge.
+ */
+export function hwioLinkWithScheme(value: string): string {
+  const link = value.trim();
+  return /^[^\s/:?#@]+\.[^\s/:?#@.]{2,}(?:[:/?#]\S*)?$/.test(link) ? `https://${link}` : link;
+}

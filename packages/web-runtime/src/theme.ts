@@ -19,6 +19,21 @@ function themeNames() {
 }
 
 /**
+ * The bar of a phone's browser takes the ground of the page (`theme-color`). It follows the theme in effect, not the
+ * phone's own setting: our pages are light by default on a phone in dark mode too, where a colour chosen by
+ * `prefers-color-scheme` put a black bar over a white page.
+ */
+function syncBrowserBar() {
+  const ground = getComputedStyle(document.documentElement).getPropertyValue('--color-base-100').trim();
+  if (!ground) return;
+  const [first, ...rest] = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  const meta = first ?? document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'theme-color' }));
+  rest.forEach((other) => other.remove());
+  meta.removeAttribute('media');
+  meta.content = ground;
+}
+
+/**
  * Applies and remembers the visitor's choice. Light is the default (owner decision 2026-09-06); the
  * choice is a user-requested display preference, stored without a consent gate: localStorage on every
  * site and, when <html data-hwio-theme-cookie-domain> is set, a first-party cookie shared by that
@@ -37,6 +52,7 @@ export function hwioApplyTheme(choice: HWioThemeChoice): void {
   } catch {
     // storage unavailable
   }
+  syncBrowserBar();
   window.dispatchEvent(new CustomEvent('hwio:themechange', { detail: { choice, scheme: hwioResolvedScheme() } }));
 }
 
@@ -71,6 +87,7 @@ export function hwioThemeRuntime() {
   function bind() {
     const toggles = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hwio-theme-toggle]:not([data-hwio-theme-bound])'));
     syncPressed();
+    syncBrowserBar();
     if (!toggles.length) return;
     controller ??= new AbortController();
     toggles.forEach((toggle) => {
