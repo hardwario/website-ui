@@ -415,7 +415,6 @@ test.describe('forms and diagrams', () => {
     expect(lines).toEqual([1, 1]);
   });
 
-  // Linux Chromium has no hyphenation dictionary, so CI checks the limits; on a Mac the lines are checked too.
   test('a headline of a phone keeps a word that fits a line whole', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/hwio/');
