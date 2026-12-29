@@ -1,5 +1,14 @@
 # @hubpav/hwio-ui
 
+## 0.27.3
+
+### Patch Changes
+
+- 33b8842: The header lets 5 % of the page through instead of 20 %, so its entries stay readable over a dark footer or a photo: the current page has at least 4.67:1 over anything in every theme (3.5:1 before over the footer).
+- @hubpav/hwio-brand@0.27.3
+  - @hubpav/hwio-web-runtime@0.27.3
+  - @hubpav/hwio-web-worker@0.27.3
+
 ## 0.27.2
 
 ### Patch Changes
