@@ -1,5 +1,14 @@
 # @hubpav/hwio-ui
 
+## 0.27.4
+
+### Patch Changes
+
+- f6152a9: Product cut-outs print. The fade at the edges of a product's frame, new in 0.27.3, is a layer of gradients over the picture, and a browser that prints without backgrounds, as it does by default, painted it solid white: every product was missing on paper and in a saved PDF.
+- @hubpav/hwio-brand@0.27.4
+  - @hubpav/hwio-web-runtime@0.27.4
+  - @hubpav/hwio-web-worker@0.27.4
+
 ## 0.27.3
 
 ### Patch Changes
