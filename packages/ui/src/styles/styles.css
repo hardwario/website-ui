@@ -738,6 +738,8 @@ html.fonts-failed [data-theme] {
     .hwio-grad { background-image: none !important; -webkit-text-fill-color: currentColor !important; }
     /* Where backgrounds are left out, a browser draws a scrim as a solid white box over its photograph. */
     :has(> .hwio-photo-words) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    /* The fade at the edges of a product's frame is such a layer too: solid white, it would cover the product. */
+    .hwio-cutout-ground::after { display: none; }
   }
 }
 
