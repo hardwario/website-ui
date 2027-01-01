@@ -966,7 +966,6 @@ html.hwio-scroll-lock body {
   padding-block-start: 0;
 }
 .hwio-field > .fieldset-legend {
-  column-gap: 0.25rem;
   margin-block-end: 0;
 }
 .hwio-field-hint {
