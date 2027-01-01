@@ -477,6 +477,8 @@ test.describe('forms and diagrams', () => {
     });
     expect(lines).toBe(1);
     const limits = () => page.locator('h1').first().evaluate((h1) => getComputedStyle(h1).getPropertyValue('hyphenate-limit-chars'));
+    expect(await limits()).toBe('15 6 6');
+    await page.setViewportSize({ width: 360, height: 740 });
     expect(await limits()).toBe('13 6 6');
     await page.setViewportSize({ width: 320, height: 700 });
     expect(await limits()).toBe('11 4 4');
