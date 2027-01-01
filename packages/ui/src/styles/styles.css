@@ -633,6 +633,19 @@ html.fonts-failed [data-theme] {
     inset: -6rem 0 0;
     background-image: linear-gradient(180deg, rgb(0 0 0 / 0), rgb(0 0 0 / 0.45) 6rem, rgb(0 0 0 / 0.6) 7.5rem, rgb(0 0 0 / 0.92));
   }
+  /* A story card lays its photograph and its words in one grid cell instead: the row is as tall as the taller of the two,
+     so a long title on a narrow phone makes the card grow with its photograph, where it used to lose its first lines. */
+  .hwio-story-card {
+    grid-template: minmax(0, auto) / minmax(0, 1fr);
+  }
+  .hwio-story-card > * {
+    grid-area: 1 / 1;
+  }
+  .hwio-story-card > .hwio-photo-words {
+    position: relative;
+    inset: auto;
+    align-self: end;
+  }
   /* The words are positioned, so a link in them that covers its card (.hwio-link-cover) would stop at their top edge:
      its area reaches up over the photograph, and the card's clip ends it. */
   .hwio-photo-words .hwio-link-cover::after {
