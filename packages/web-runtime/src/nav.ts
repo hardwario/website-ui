@@ -9,7 +9,7 @@ import { hwioAnnouncePopup, hwioOnPopup } from './popup.js';
  * item without scrolling and back to the toggle on close; the toggle, Escape, a followed link, another
  * popup and a resize to the desktop layout close it), opens HWioHeader's mega panels
  * ([data-hwio-mega-trigger] buttons and their [data-hwio-mega-panel]; hover with intent on pointer
- * devices, click, ArrowDown into the panel, Escape / outside click / focus leaving close; one at a
+ * devices, click, ArrowDown or Tab into the panel and Tab on to the next nav item, Escape / outside click / focus leaving close; one at a
  * time; the click that follows a hover-open keeps the panel open, the next one closes it), and marks the nav link whose section is in view ([data-hwio-scrollspy] nav with same-page
  * anchors) with aria-current="location". Opening a mega panel or the small-screen menu announces it
  * (`hwio:popupopen`, popup.ts), so an open dropdown (HWioLanguageSwitcher) closes; a dropdown that
@@ -118,9 +118,25 @@ export function hwioNavRuntime() {
           if (isOpen(pair) && hoverOpened === trigger) { hoverOpened = null; return; }
           if (isOpen(pair)) closeAll(); else openOne(pair);
         }, { signal });
+        // The panels stand after the whole bar in the markup, but a reader sees an open one under its trigger: Tab goes
+        // from the trigger into the panel and from its last link to the next item of the bar, Shift+Tab the same way back.
+        const inPanel = () => Array.from(panel.querySelectorAll<HTMLElement>('a[href], button, input:not([type="hidden"])')).filter((el) => el.getClientRects().length);
         trigger.addEventListener('keydown', (e) => {
-          if (e.key !== 'ArrowDown') return;
-          e.preventDefault(); openOne(pair); panel.querySelector<HTMLElement>('a[href], button')?.focus();
+          if (e.key !== 'ArrowDown' && !(e.key === 'Tab' && !e.shiftKey && isOpen(pair))) return;
+          if (e.key === 'ArrowDown') openOne(pair);
+          const target = inPanel()[0];
+          if (!target) return;
+          e.preventDefault(); target.focus();
+        }, { signal });
+        panel.addEventListener('keydown', (e) => {
+          if (e.key !== 'Tab') return;
+          const items = inPanel();
+          const edge = e.shiftKey ? items[0] : items[items.length - 1];
+          if (e.target !== edge) return;
+          const bar = Array.from((trigger.closest('header') ?? document).querySelectorAll<HTMLElement>('a[href], button, summary')).filter((el) => el.getClientRects().length && !pairs.some((p) => p.panel.contains(el)));
+          const target = e.shiftKey ? trigger : bar[bar.indexOf(trigger) + 1];
+          if (!target) return;
+          e.preventDefault(); target.focus();
         }, { signal });
         if (hoverable) {
           // Hover follows the trigger's whole nav item (owner, 2026-11-03): it spans the bar's full height, so

@@ -69,6 +69,30 @@ test.describe('header popups', () => {
     await expect(trigger(page)).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('Tab goes from an open trigger through its panel and on to the next item of the bar, and back', async ({ page }) => {
+    const links = page.locator('.catalog-stage [data-hwio-mega-panel="products"] a');
+    const next = page.locator('.catalog-stage .hwio-nav > li').nth(1).locator('a');
+    await trigger(page).focus();
+    await page.keyboard.press('Enter');
+    for (const link of await links.all()) {
+      await page.keyboard.press('Tab');
+      await expect(link).toBeFocused();
+    }
+    await page.keyboard.press('Tab');
+    await expect(next).toBeFocused();
+    await expect(trigger(page)).toHaveAttribute('aria-expanded', 'false');
+    // With the panel closed Tab stays in the bar; from the first link of an open one Shift+Tab returns to the trigger.
+    await page.keyboard.press('Shift+Tab');
+    await expect(trigger(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(next).toBeFocused();
+    await trigger(page).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(trigger(page)).toBeFocused();
+  });
+
   test('a click after hovering a mega trigger keeps its panel open; the next click closes it', async ({ page }) => {
     const box = (await trigger(page).boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });

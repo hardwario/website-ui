@@ -101,6 +101,11 @@
   @media (width < 40rem) {
     h1, h2, h3 {
       @apply hwio-hyphenate;
+      /* From 375 px a word of 13 or 14 letters fits the column, and the count takes in a bound preposition or a comma:
+         at 13 "i produkujemy" and "k fungujúcemu" were split for nothing (measured on all nine sites, 2027-01-01). */
+      @media (width >= 23.4375rem) {
+        hyphenate-limit-chars: 15 6 6;
+      }
     }
     main {
       overflow-wrap: break-word;
