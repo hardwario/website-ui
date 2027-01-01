@@ -1,5 +1,9 @@
 # @hubpav/hwio-brand
 
+## 0.27.5
+
+No changes in this release.
+
 ## 0.27.4
 
 No changes in this release.

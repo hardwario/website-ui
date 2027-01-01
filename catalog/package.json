@@ -15,10 +15,10 @@
     "test:behaviour": "playwright test tests/behaviour.spec.ts tests/fonts.spec.ts --project desktop"
   },
   "dependencies": {
-    "@hubpav/hwio-brand": "0.27.4",
-    "@hubpav/hwio-ui": "0.27.4",
-    "@hubpav/hwio-web-runtime": "0.27.4",
-    "@hubpav/hwio-web-worker": "0.27.4",
+    "@hubpav/hwio-brand": "0.27.5",
+    "@hubpav/hwio-ui": "0.27.5",
+    "@hubpav/hwio-web-runtime": "0.27.5",
+    "@hubpav/hwio-web-worker": "0.27.5",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
     "tailwindcss": "^4.3.5"
