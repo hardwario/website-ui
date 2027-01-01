@@ -101,6 +101,11 @@
   @media (width < 40rem) {
     h1, h2, h3 {
       @apply hwio-hyphenate;
+      /* From 375 px a word of 13 or 14 letters fits the column, and the count takes in a bound preposition or a comma:
+         at 13 "i produkujemy" and "k fungujúcemu" were split for nothing (measured on all nine sites, 2027-01-01). */
+      @media (width >= 23.4375rem) {
+        hyphenate-limit-chars: 15 6 6;
+      }
     }
     main {
       overflow-wrap: break-word;
@@ -633,6 +638,19 @@ html.fonts-failed [data-theme] {
     inset: -6rem 0 0;
     background-image: linear-gradient(180deg, rgb(0 0 0 / 0), rgb(0 0 0 / 0.45) 6rem, rgb(0 0 0 / 0.6) 7.5rem, rgb(0 0 0 / 0.92));
   }
+  /* A story card lays its photograph and its words in one grid cell instead: the row is as tall as the taller of the two,
+     so a long title on a narrow phone makes the card grow with its photograph, where it used to lose its first lines. */
+  .hwio-story-card {
+    grid-template: minmax(0, auto) / minmax(0, 1fr);
+  }
+  .hwio-story-card > * {
+    grid-area: 1 / 1;
+  }
+  .hwio-story-card > .hwio-photo-words {
+    position: relative;
+    inset: auto;
+    align-self: end;
+  }
   /* The words are positioned, so a link in them that covers its card (.hwio-link-cover) would stop at their top edge:
      its area reaches up over the photograph, and the card's clip ends it. */
   .hwio-photo-words .hwio-link-cover::after {
@@ -841,8 +859,9 @@ header .menu.dropdown-content li > *,
 .hwio-mobile-menu {
   position: absolute;
   inset-inline: 0;
+  /* 100 % is the bar without its bottom border, so the sheet covers that line with its own and reaches the lower edge. */
   top: 100%;
-  height: calc(100dvh - 4rem - 1px);
+  height: calc(100dvh - 4rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   border-top: 1px solid var(--color-base-300);
@@ -852,7 +871,7 @@ header .menu.dropdown-content li > *,
   transition: opacity 180ms ease-out, translate 180ms ease-out;
 }
 @media (width >= 64rem) {
-  .hwio-mobile-menu { height: calc(100dvh - 72px - 1px); }
+  .hwio-mobile-menu { height: calc(100dvh - 72px); }
 }
 .hwio-mobile-menu[data-state='open'] {
   opacity: 1;
@@ -952,7 +971,6 @@ html.hwio-scroll-lock body {
   padding-block-start: 0;
 }
 .hwio-field > .fieldset-legend {
-  column-gap: 0.25rem;
   margin-block-end: 0;
 }
 .hwio-field-hint {

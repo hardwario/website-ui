@@ -1,0 +1,19 @@
+---
+// The banner with two buttons (enerooo): no settings dialog, so "Cookie settings" brings the banner itself back.
+import HWioCookieConsent from '@hubpav/hwio-ui/components/HWioCookieConsent.astro';
+---
+<div class="container space-y-4 py-24 text-sm">
+  <p class="hwio-muted">The banner with two buttons. After a choice the button below shows it again.</p>
+  <button type="button" class="btn btn-outline btn-primary" data-hwio-cookie-settings>Cookie settings</button>
+</div>
+<HWioCookieConsent
+  variant="simple"
+  version="2026-09-05"
+  locale="cs"
+  policyHref="#"
+  labels={{
+    title: 'Nastavení cookies',
+    short: 'Nezbytné cookies používáme, aby web fungoval. S vaším souhlasem používáme také marketingové cookies.',
+    policy: 'Zásady používání cookies', acceptAll: 'Přijmout vše', rejectAll: 'Jen nezbytné',
+  }}
+/>

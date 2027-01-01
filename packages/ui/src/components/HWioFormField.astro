@@ -1,6 +1,7 @@
 ---
 /**
  * One field of a form: a real <label> tied to its control, so a click on the label puts the cursor in the field.
+ * The star stands in the label's own line box, right after the last word, also when a long label wraps.
  * `scope` keeps the ids of two forms on one page apart (HWioHubSpotForm passes its form key).
  */
 import type { HWioFieldDef } from '../types';
@@ -19,7 +20,7 @@ const message = field.messageField ? { 'data-message-field': 'true', 'data-messa
   </label>
 ) : (
   <div class:list={['fieldset hwio-field', field.half ? '' : 'md:col-span-2']}>
-    <label for={id} class="fieldset-legend">{field.label}{field.required && <span aria-hidden="true">*</span>}</label>
+    <label for={id} class="fieldset-legend"><span>{field.label}{field.required && <span aria-hidden="true" class="ms-1">*</span>}</span></label>
     {field.hint && <p id={hintId} class="hwio-field-hint">{field.hint}</p>}
     {field.type === 'textarea' ? (
       <textarea id={id} name={field.name} class="textarea w-full" rows={field.rows ?? 5} maxlength={field.maxlength} autocomplete={field.autocomplete} aria-describedby={hintId} required={field.required} placeholder={field.placeholder} {...message}>{field.value ?? ''}</textarea>

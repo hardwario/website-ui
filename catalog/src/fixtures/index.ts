@@ -23,6 +23,7 @@ export const FIXTURES = [
   { slug: 'breadcrumbs', title: 'HWioBreadcrumbs + HWioNotFound', file: 'Misc' },
   { slug: 'footer', title: 'HWioFooter', file: 'Footer' },
   { slug: 'consent', title: 'HWioCookieConsent', file: 'Consent', standalone: true },
+  { slug: 'consent-simple', title: 'HWioCookieConsent, variant simple', file: 'ConsentSimple', standalone: true },
   { slug: 'form-errors', title: 'HWioHubSpotForm error states (Turnstile, form_error)', file: 'FormErrors', standalone: true },
   { slug: 'form-success', title: 'HWioHubSpotForm success panel (successTitle, again)', file: 'FormSuccess', standalone: true },
 ] as const;

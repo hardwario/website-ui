@@ -15,7 +15,7 @@ test.describe('language pills', () => {
   test('each pill is named by its visible code first, then the language (WCAG 2.5.3)', async ({ page }) => {
     await page.goto('/hwio/header/');
     await page.locator('.catalog-stage [data-hwio-menu-toggle]').evaluate((el) => (el as HTMLElement).click());
-    const pills = page.locator('.catalog-stage [data-hwio-menu-panel] nav.join a');
+    const pills = page.locator('.catalog-stage [data-hwio-menu-panel] nav a');
     await expect(pills.first()).toBeVisible();
     const languages: Record<string, string> = { en: 'English', cs: 'Čeština', de: 'Deutsch', sk: 'Slovenčina', pl: 'Polski' };
     expect(await pills.count()).toBe(Object.keys(languages).length);
@@ -67,6 +67,30 @@ test.describe('header popups', () => {
     await dropdown(page).locator('summary').click();
     expect(await isOpen(page)).toBe(true);
     await expect(trigger(page)).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('Tab goes from an open trigger through its panel and on to the next item of the bar, and back', async ({ page }) => {
+    const links = page.locator('.catalog-stage [data-hwio-mega-panel="products"] a');
+    const next = page.locator('.catalog-stage .hwio-nav > li').nth(1).locator('a');
+    await trigger(page).focus();
+    await page.keyboard.press('Enter');
+    for (const link of await links.all()) {
+      await page.keyboard.press('Tab');
+      await expect(link).toBeFocused();
+    }
+    await page.keyboard.press('Tab');
+    await expect(next).toBeFocused();
+    await expect(trigger(page)).toHaveAttribute('aria-expanded', 'false');
+    // With the panel closed Tab stays in the bar; from the first link of an open one Shift+Tab returns to the trigger.
+    await page.keyboard.press('Shift+Tab');
+    await expect(trigger(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(next).toBeFocused();
+    await trigger(page).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(trigger(page)).toBeFocused();
   });
 
   test('a click after hovering a mega trigger keeps its panel open; the next click closes it', async ({ page }) => {
@@ -453,6 +477,8 @@ test.describe('forms and diagrams', () => {
     });
     expect(lines).toBe(1);
     const limits = () => page.locator('h1').first().evaluate((h1) => getComputedStyle(h1).getPropertyValue('hyphenate-limit-chars'));
+    expect(await limits()).toBe('15 6 6');
+    await page.setViewportSize({ width: 360, height: 740 });
     expect(await limits()).toBe('13 6 6');
     await page.setViewportSize({ width: 320, height: 700 });
     expect(await limits()).toBe('11 4 4');
@@ -1232,6 +1258,40 @@ test.describe('cookie settings', () => {
     await accept.focus();
     await page.keyboard.press('Escape');
     await expect(accept).toBeFocused();
+  });
+});
+
+// The banner with two buttons has no dialog: until 2027-01-02 "Cookie settings" did nothing there, so a visitor of
+// www.enerooo.com could not take a consent back.
+test.describe('cookie settings of the simple banner', () => {
+  const banner = (page: Page) => page.locator('[data-hwio-consent]');
+  const settings = (page: Page) => page.locator('[data-hwio-cookie-settings]');
+  const marketing = (page: Page) => page.evaluate(() => (window as unknown as { hwioConsent: { allows(c: string): boolean } }).hwioConsent.allows('marketing'));
+
+  test('the button shows the banner again and the new choice counts', async ({ page }) => {
+    await page.goto('/er3o/consent-simple/');
+    await banner(page).locator('[data-hwio-consent-accept]').click();
+    await expect(banner(page)).toBeHidden();
+    expect(await marketing(page)).toBe(true);
+    await settings(page).click();
+    await expect(banner(page)).toBeVisible();
+    await expect(banner(page).locator('[data-hwio-consent-reject]')).toBeFocused();
+    await banner(page).locator('[data-hwio-consent-reject]').click();
+    await expect(banner(page)).toBeHidden();
+    await expect(settings(page)).toBeFocused();
+    expect(await marketing(page)).toBe(false);
+  });
+
+  test('Escape closes it and keeps the old choice; a first visit cannot escape the question', async ({ page }) => {
+    await page.goto('/er3o/consent-simple/');
+    await page.keyboard.press('Escape');
+    await expect(banner(page)).toBeVisible();
+    await banner(page).locator('[data-hwio-consent-accept]').click();
+    await settings(page).click();
+    await page.keyboard.press('Escape');
+    await expect(banner(page)).toBeHidden();
+    await expect(settings(page)).toBeFocused();
+    expect(await marketing(page)).toBe(true);
   });
 });
 
