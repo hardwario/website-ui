@@ -1,6 +1,6 @@
 ---
 /**
- * Language switcher: `pills` (a joined row of language codes, for the small-screen menu) or `dropdown` (a
+ * Language switcher: `pills` (a row of language codes, for the small-screen menu) or `dropdown` (a
  * `<details>` menu). The dropdown closes on a click outside, on Escape (focus back on its summary),
  * when focus leaves it and when another popup opens (a mega panel, the small-screen menu, another dropdown);
  * opening it closes an open mega panel (@hubpav/hwio-web-runtime/dropdown).
@@ -12,11 +12,11 @@ const { items, label, variant = 'dropdown', class: className = '' } = Astro.prop
 const current = items.find((i) => i.current);
 ---
 {variant === 'pills' ? (
-  <nav aria-label={label} class:list={['join', className]}>
+  <nav aria-label={label} class:list={['flex flex-wrap gap-1', className]}>
     {items.map((i) => (
       // The accessible name starts with the visible code (WCAG 2.5.3, label in name), "cs Čeština": the language
       // is visually hidden text after it, as in the dropdown, not an aria-label that would replace the code.
-      <a href={i.href} hreflang={i.code} lang={i.code} class:list={['btn btn-sm join-item', i.current ? 'btn-primary' : 'btn-ghost']} aria-current={i.current ? 'page' : undefined} title={i.label}><span class="uppercase">{i.code}</span>{i.label.toLowerCase() !== i.code.toLowerCase() && <span class="sr-only"> {i.label}</span>}</a>
+      <a href={i.href} hreflang={i.code} lang={i.code} class:list={['btn btn-sm', i.current ? 'btn-primary' : 'btn-ghost']} aria-current={i.current ? 'page' : undefined} title={i.label}><span class="uppercase">{i.code}</span>{i.label.toLowerCase() !== i.code.toLowerCase() && <span class="sr-only"> {i.label}</span>}</a>
     ))}
   </nav>
 ) : (

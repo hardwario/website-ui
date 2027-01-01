@@ -854,8 +854,9 @@ header .menu.dropdown-content li > *,
 .hwio-mobile-menu {
   position: absolute;
   inset-inline: 0;
+  /* 100 % is the bar without its bottom border, so the sheet covers that line with its own and reaches the lower edge. */
   top: 100%;
-  height: calc(100dvh - 4rem - 1px);
+  height: calc(100dvh - 4rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   border-top: 1px solid var(--color-base-300);
@@ -865,7 +866,7 @@ header .menu.dropdown-content li > *,
   transition: opacity 180ms ease-out, translate 180ms ease-out;
 }
 @media (width >= 64rem) {
-  .hwio-mobile-menu { height: calc(100dvh - 72px - 1px); }
+  .hwio-mobile-menu { height: calc(100dvh - 72px); }
 }
 .hwio-mobile-menu[data-state='open'] {
   opacity: 1;

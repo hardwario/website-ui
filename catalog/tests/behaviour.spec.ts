@@ -15,7 +15,7 @@ test.describe('language pills', () => {
   test('each pill is named by its visible code first, then the language (WCAG 2.5.3)', async ({ page }) => {
     await page.goto('/hwio/header/');
     await page.locator('.catalog-stage [data-hwio-menu-toggle]').evaluate((el) => (el as HTMLElement).click());
-    const pills = page.locator('.catalog-stage [data-hwio-menu-panel] nav.join a');
+    const pills = page.locator('.catalog-stage [data-hwio-menu-panel] nav a');
     await expect(pills.first()).toBeVisible();
     const languages: Record<string, string> = { en: 'English', cs: 'Čeština', de: 'Deutsch', sk: 'Slovenčina', pl: 'Polski' };
     expect(await pills.count()).toBe(Object.keys(languages).length);
@@ -1232,6 +1232,40 @@ test.describe('cookie settings', () => {
     await accept.focus();
     await page.keyboard.press('Escape');
     await expect(accept).toBeFocused();
+  });
+});
+
+// The banner with two buttons has no dialog: until 2027-01-02 "Cookie settings" did nothing there, so a visitor of
+// www.enerooo.com could not take a consent back.
+test.describe('cookie settings of the simple banner', () => {
+  const banner = (page: Page) => page.locator('[data-hwio-consent]');
+  const settings = (page: Page) => page.locator('[data-hwio-cookie-settings]');
+  const marketing = (page: Page) => page.evaluate(() => (window as unknown as { hwioConsent: { allows(c: string): boolean } }).hwioConsent.allows('marketing'));
+
+  test('the button shows the banner again and the new choice counts', async ({ page }) => {
+    await page.goto('/er3o/consent-simple/');
+    await banner(page).locator('[data-hwio-consent-accept]').click();
+    await expect(banner(page)).toBeHidden();
+    expect(await marketing(page)).toBe(true);
+    await settings(page).click();
+    await expect(banner(page)).toBeVisible();
+    await expect(banner(page).locator('[data-hwio-consent-reject]')).toBeFocused();
+    await banner(page).locator('[data-hwio-consent-reject]').click();
+    await expect(banner(page)).toBeHidden();
+    await expect(settings(page)).toBeFocused();
+    expect(await marketing(page)).toBe(false);
+  });
+
+  test('Escape closes it and keeps the old choice; a first visit cannot escape the question', async ({ page }) => {
+    await page.goto('/er3o/consent-simple/');
+    await page.keyboard.press('Escape');
+    await expect(banner(page)).toBeVisible();
+    await banner(page).locator('[data-hwio-consent-accept]').click();
+    await settings(page).click();
+    await page.keyboard.press('Escape');
+    await expect(banner(page)).toBeHidden();
+    await expect(settings(page)).toBeFocused();
+    expect(await marketing(page)).toBe(true);
   });
 });
 

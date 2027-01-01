@@ -148,12 +148,30 @@ export function hwioConsentRuntime(): HWioConsentApi {
       modal.querySelector<HTMLElement>('input:not([disabled]), button')?.focus({ preventScroll: true });
       return;
     }
-    // The opener may be gone: a choice hides the banner and its button with it.
-    if (restoreFocus && opener?.isConnected && opener.getClientRects().length) opener.focus({ preventScroll: true });
+    if (restoreFocus) focusOpener();
     opener = null;
   }
 
+  /** The opener may be gone: a choice hides the banner and its button with it. */
+  function focusOpener() {
+    if (opener?.isConnected && opener.getClientRects().length) opener.focus({ preventScroll: true });
+    opener = null;
+  }
+
+  /**
+   * The banner with two buttons (variant `simple`) has no dialog: "Cookie settings" shows the banner again over the
+   * choice made before, so that it can be changed or withdrawn. A choice or Escape hides it and gives the focus back.
+   */
+  function reopenBanner(from?: HTMLElement) {
+    if (!root) return;
+    const active = document.activeElement;
+    opener = from ?? (active instanceof HTMLElement && active !== document.body ? active : null);
+    root.hidden = false;
+    root.querySelector<HTMLElement>('[data-hwio-consent-reject]')?.focus({ preventScroll: true });
+  }
+
   function openSettings(from?: HTMLElement) {
+    if (!modal) return reopenBanner(from);
     setToggles(current);
     setModal(true, { from });
   }
@@ -162,6 +180,7 @@ export function hwioConsentRuntime(): HWioConsentApi {
     if (!resolved || !root) return;
     root.hidden = !!current;
     if (current) setToggles(current);
+    if (!modal && current) focusOpener();
   }
 
   function dispatch() {
@@ -225,7 +244,10 @@ export function hwioConsentRuntime(): HWioConsentApi {
     on('[data-hwio-cookie-settings], [data-cookie-settings]', openSettings); // legacy-ok: footer buttons of the current sites
     modal?.addEventListener('click', (event) => { if (event.target === modal) setModal(false); }, { signal });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') setModal(false);
+      if (event.key === 'Escape') {
+        setModal(false);
+        if (!modal && current && root && !root.hidden) render(); // the banner shown again: the old choice stays
+      }
       if (event.key !== 'Tab' || !modal || modal.hidden) return;
       const focusables = Array.from(modal.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((el) => !el.hidden && el.offsetParent !== null);
       if (!focusables.length) return;
