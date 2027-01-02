@@ -945,6 +945,7 @@ html.hwio-scroll-lock body {
 .hwio-utility.btn:hover,
 .hwio-utility > summary.btn:hover {
   color: var(--hwio-nav-hover, var(--color-accent));
+  --btn-bg: color-mix(in oklab, var(--color-base-content) 6%, transparent); /* the ground of the bar's items */
 }
 .hwio-utility.btn > svg {
   width: 1.125rem;
