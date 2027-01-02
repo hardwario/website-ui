@@ -1,6 +1,6 @@
 {
   "name": "@hubpav/hwio-brand",
-  "version": "0.27.5",
+  "version": "0.27.6",
   "description": "HARDWARIO brand source of truth: palette, theme roles, fonts, logos and the sites registry, generated into CSS and JSON for any stack.",
   "license": "MIT",
   "type": "module",

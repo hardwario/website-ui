@@ -1,5 +1,14 @@
 # @hubpav/hwio-ui
 
+## 0.27.6
+
+### Patch Changes
+
+- 8a51308: Open menus reach the contrast of 4.5:1 (found by the first accessibility check of the states behind a click): the code beside a language in the language menu (it was 4.1:1), and the label of an item of the header bar under the pointer or with the keyboard focus (Blue on the gray ground was 4.3:1, the ground is lighter now). The language button and the other small buttons of the header get the same ground under the pointer (they were 4.0:1).
+- @hubpav/hwio-brand@0.27.6
+  - @hubpav/hwio-web-runtime@0.27.6
+  - @hubpav/hwio-web-worker@0.27.6
+
 ## 0.27.5
 
 ### Patch Changes
