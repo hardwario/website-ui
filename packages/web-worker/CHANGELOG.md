@@ -1,5 +1,9 @@
 # @hubpav/hwio-web-worker
 
+## 0.27.6
+
+No changes in this release.
+
 ## 0.27.5
 
 No changes in this release.
