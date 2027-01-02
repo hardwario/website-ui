@@ -812,6 +812,11 @@ header .menu.dropdown-content li > *,
 [data-hwio-mega-panel] * {
   transition-property: none;
 }
+/* The ground under an item of the bar (pointer on it, or its panel open) is 6 %, not DaisyUI's 10 %: the label turns
+   Blue there, and Blue on the 10 % ground is 4.3:1. On 6 % it is 4.7:1. */
+.hwio-nav > li > :is(a, button):is(:hover, :focus-visible, [aria-expanded='true']):not(:active) {
+  background-color: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+}
 /* DaisyUI 5.7.30+ paints a menu link carrying aria-current like .menu-active (the neutral fill). The
    header marks the current page with its own label colour and bar (.hwio-nav-current) and the small-screen menu
    lists it as a plain row, so those links keep the ground; .menu-active items (the language dropdown)
